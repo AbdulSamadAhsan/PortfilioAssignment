@@ -1,0 +1,1334 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>James Adams Portfolio</title>
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.0/css/all.min.css">
+
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+            font-family: Arial, Helvetica, sans-serif;
+        }
+
+        :root {
+            --body: #262734;
+            --hero: #363545;
+            --dark: #22232e;
+            --dark2: #2c2d3a;
+            --card: #373849;
+            --card2: #313241;
+            --yellow: #f7b91e;
+            --text: #ffffff;
+            --muted: #b9bbc8;
+            --muted2: #898b99;
+            --line: #3d3f4d;
+        }
+
+        html {
+            scroll-behavior: smooth;
+        }
+
+        body {
+            background: var(--body);
+            color: var(--text);
+            overflow-x: hidden;
+        }
+
+        img {
+            max-width: 100%;
+            display: block;
+        }
+
+        a {
+            color: inherit;
+            text-decoration: none;
+        }
+
+        .container {
+            width: min(82%, 1160px);
+            margin: 0 auto;
+        }
+
+        /* ================= HERO SECTION ================= */
+        .hero {
+            background: linear-gradient(105deg, #343443 0%, #373646 100%);
+            min-height: 610px;
+            position: relative;
+            z-index: 1;
+        }
+
+        .navbar {
+            height: 72px;
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            gap: 25px;
+        }
+
+        .logo {
+            display: flex;
+            align-items: center;
+            gap: 6px;
+            font-size: 14px;
+            font-weight: 700;
+            white-space: nowrap;
+        }
+
+        .logo i {
+            color: var(--yellow);
+            font-size: 16px;
+        }
+
+        .menu {
+            list-style: none;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            gap: 43px;
+            margin-left: 20px;
+        }
+
+        .menu a {
+            color: var(--muted2);
+            font-size: 11px;
+            transition: .25s;
+        }
+
+        .menu li:first-child a,
+        .menu a:hover {
+            color: var(--text);
+        }
+
+        .nav-icons {
+            display: flex;
+            align-items: center;
+            gap: 23px;
+            color: #e8e8ee;
+            font-size: 13px;
+        }
+
+        .hero-content {
+            min-height: 455px;
+            display: grid;
+            grid-template-columns: 1fr 1.24fr 1fr;
+            align-items: center;
+            gap: 8px;
+            position: relative;
+        }
+
+        .hero-left {
+            position: relative;
+            z-index: 4;
+            padding-top: 20px;
+        }
+
+        .hero-left h2 {
+            color: var(--muted);
+            font-size: clamp(34px, 4vw, 48px);
+            line-height: 1;
+            font-weight: 400;
+            margin-bottom: 14px;
+        }
+
+        .hero-left h1 {
+            font-size: clamp(44px, 5.8vw, 74px);
+            line-height: .98;
+            letter-spacing: -2px;
+            font-weight: 800;
+            white-space: nowrap;
+        }
+
+        .hero-line {
+            width: 105px;
+            height: 5px;
+            background: var(--yellow);
+            margin: 28px 0 22px;
+        }
+
+        .hero-left p {
+            max-width: 255px;
+            color: #c3c4cf;
+            font-size: 13px;
+            line-height: 1.75;
+        }
+
+        .hero-person {
+            height: 500px;
+            position: relative;
+            display: flex;
+            align-items: flex-end;
+            justify-content: center;
+            overflow: visible;
+        }
+
+        .hero-circle {
+            width: min(430px, 34vw);
+            height: min(430px, 34vw);
+            min-width: 335px;
+            min-height: 335px;
+            border-radius: 50%;
+            background: #292a37;
+            position: absolute;
+            bottom: 0;
+            left: 50%;
+            transform: translateX(-50%);
+            z-index: 1;
+        }
+
+        .hero-person img {
+            height: 500px;
+            width: 440px;
+
+            position: relative;
+            z-index: 3;
+
+        }
+
+        .hero-right {
+            position: relative;
+            z-index: 4;
+            align-self: center;
+            padding-top: 18px;
+        }
+
+        .hero-right span {
+            color: var(--muted2);
+            font-size: 12px;
+            display: block;
+            margin-bottom: 13px;
+        }
+
+        .hero-right h3 {
+            max-width: 285px;
+            font-size: 18px;
+            line-height: 1.55;
+            font-weight: 700;
+        }
+
+        .show-more {
+            width: max-content;
+            display: flex;
+            align-items: center;
+            gap: 10px;
+            color: var(--yellow);
+            margin-top: 21px;
+            font-size: 12px;
+            font-weight: 700;
+        }
+
+        .hero-social {
+            display: flex;
+            gap: 14px;
+            margin-top: 33px;
+        }
+
+        .hero-social a {
+            width: 27px;
+            height: 27px;
+            border-radius: 50%;
+            background: #464757;
+            display: grid;
+            place-items: center;
+            color: var(--yellow);
+            font-size: 12px;
+            box-shadow: 4px 6px 14px rgba(0, 0, 0, .22), inset 1px 1px 2px rgba(255, 255, 255, .05);
+        }
+
+        .brand-strip {
+            background: #434455;
+            box-shadow: 0 22px 45px rgba(0, 0, 0, .15);
+            padding: 24px 32px;
+            display: grid;
+            grid-template-columns: repeat(4, 1fr);
+            gap: 27px;
+            position: relative;
+            z-index: 8;
+            transform: translateY(48px);
+        }
+
+        .brand-box {
+            min-height: 58px;
+            background: #333443;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            gap: 9px;
+            color: #fff;
+            font-weight: 700;
+            font-size: 17px;
+            box-shadow: inset 0 0 0 1px rgba(255, 255, 255, .02);
+        }
+
+        .meta-logo i {
+            color: #1a79ff;
+            font-size: 28px;
+        }
+
+        .google-logo span:nth-child(1) {
+            color: #4285f4;
+        }
+
+        .google-logo span:nth-child(2) {
+            color: #ea4335;
+        }
+
+        .google-logo span:nth-child(3) {
+            color: #fbbc05;
+        }
+
+        .google-logo span:nth-child(4) {
+            color: #4285f4;
+        }
+
+        .google-logo span:nth-child(5) {
+            color: #34a853;
+        }
+
+        .google-logo span:nth-child(6) {
+            color: #ea4335;
+        }
+
+        .linkedin-logo i {
+            color: #0a66c2;
+            font-size: 22px;
+        }
+
+        .slack-logo i {
+            color: #e01e5a;
+            font-size: 24px;
+        }
+
+        @media (max-width: 992px) {
+            .hero {
+                min-height: auto;
+                padding-bottom: 35px;
+            }
+
+            .menu {
+                gap: 22px;
+            }
+
+            .hero-content {
+                grid-template-columns: 1fr;
+                gap: 0;
+                text-align: center;
+                padding-top: 20px;
+            }
+
+            .hero-left p,
+            .hero-right h3 {
+                margin-left: auto;
+                margin-right: auto;
+            }
+
+            .hero-line {
+                margin-left: auto;
+                margin-right: auto;
+            }
+
+            .hero-person {
+                height: 410px;
+                order: 2;
+            }
+
+            .hero-left {
+                order: 1;
+            }
+
+            .hero-right {
+                order: 3;
+            }
+
+            .hero-person img {
+                height: 410px;
+                width: 360px;
+            }
+
+            .hero-circle {
+                width: 340px;
+                height: 340px;
+                min-width: 340px;
+                min-height: 340px;
+            }
+
+            .show-more,
+            .hero-social {
+                margin-left: auto;
+                margin-right: auto;
+                justify-content: center;
+            }
+
+            .brand-strip {
+                grid-template-columns: repeat(2, 1fr);
+                transform: translateY(35px);
+            }
+        }
+
+        @media (max-width: 576px) {
+            .container {
+                width: 90%;
+            }
+
+            .navbar {
+                height: 64px;
+            }
+
+            .menu {
+                display: none;
+            }
+
+            .nav-icons {
+                gap: 17px;
+            }
+
+            .hero-left h1 {
+                white-space: normal;
+                letter-spacing: -1px;
+            }
+
+            .hero-person {
+                height: 360px;
+            }
+
+            .hero-person img {
+                height: 360px;
+                width: 315px;
+            }
+
+            .hero-circle {
+                width: 300px;
+                height: 300px;
+                min-width: 300px;
+                min-height: 300px;
+            }
+
+            .brand-strip {
+                grid-template-columns: 1fr;
+                padding: 18px;
+                gap: 15px;
+                transform: translateY(27px);
+            }
+        }
+
+        /* ================= NEEDS / SERVICES SECTION ================= */
+        .needs {
+            background: var(--dark);
+            padding: 128px 0 86px;
+            position: relative;
+            z-index: 0;
+            overflow: visible;
+        }
+
+        .needs-grid {
+            display: grid;
+            grid-template-columns: .95fr 1.05fr;
+            gap: 78px;
+            align-items: start;
+        }
+
+        .needs-left h2 {
+            font-size: clamp(32px, 4vw, 45px);
+            line-height: 1.15;
+            letter-spacing: -.7px;
+            margin-bottom: 25px;
+        }
+
+        .needs-intro {
+            color: var(--muted);
+            max-width: 360px;
+            font-size: 13px;
+            line-height: 1.75;
+            margin-bottom: 28px;
+        }
+
+        .stats {
+            display: grid;
+            grid-template-columns: repeat(2, minmax(120px, 1fr));
+            gap: 23px 48px;
+            max-width: 380px;
+        }
+
+        .stat h3 {
+            color: var(--yellow);
+            font-size: 25px;
+            line-height: 1;
+            margin-bottom: 8px;
+        }
+
+        .stat span {
+            color: var(--muted);
+            font-size: 11px;
+        }
+
+        .service-list {
+            display: flex;
+            flex-direction: column;
+            width: 100%;
+        }
+
+        .service-row {
+            display: grid;
+            grid-template-columns: 138px 1fr 34px;
+            gap: 24px;
+            align-items: center;
+            padding: 0 0 21px;
+            margin-bottom: 21px;
+            border-bottom: 1px solid var(--line);
+        }
+
+        .service-row img {
+            width: 138px;
+            height: 88px;
+            object-fit: cover;
+        }
+
+        .service-row h3 {
+            font-size: 18px;
+            margin-bottom: 6px;
+        }
+
+        .service-row p {
+            color: var(--muted2);
+            font-size: 12px;
+        }
+
+        .service-row .arrow {
+            color: var(--yellow);
+            font-size: 23px;
+            font-weight: 800;
+            text-align: right;
+        }
+
+        .service-cards {
+            margin-top: 66px;
+            display: grid;
+            grid-template-columns: repeat(3, 1fr);
+            gap: 22px;
+            clear: both;
+            position: relative;
+            z-index: 2;
+        }
+
+        .service-card {
+            background: var(--card);
+            padding: 33px 32px 31px;
+            min-height: 205px;
+            box-shadow: 0 16px 28px rgba(0, 0, 0, .14);
+            overflow: visible;
+        }
+
+        .service-card .icon {
+            width: 34px;
+            height: 34px;
+            border-radius: 8px;
+            display: grid;
+            place-items: center;
+            background: rgba(247, 184, 31, .12);
+            color: var(--yellow);
+            margin-bottom: 22px;
+        }
+
+        .service-card h3 {
+            font-size: 18px;
+            margin-bottom: 13px;
+        }
+
+        .service-card p {
+            color: var(--muted);
+            font-size: 13px;
+            line-height: 1.65;
+        }
+
+        @media (max-width: 992px) {
+            .needs {
+                padding: 95px 0 70px;
+            }
+
+            .needs-grid {
+                grid-template-columns: 1fr;
+                gap: 55px;
+            }
+
+            .needs-left h2,
+            .needs-intro {
+                text-align: center;
+                margin-left: auto;
+                margin-right: auto;
+            }
+
+            .stats {
+                margin-left: auto;
+                margin-right: auto;
+            }
+
+            .service-cards {
+                grid-template-columns: repeat(2, 1fr);
+            }
+        }
+
+        @media (max-width: 576px) {
+            .needs {
+                padding: 70px 0 55px;
+            }
+
+            .stats {
+                grid-template-columns: 1fr 1fr;
+                gap: 22px 20px;
+            }
+
+            .service-row {
+                grid-template-columns: 96px 1fr 22px;
+                gap: 13px;
+                padding-bottom: 18px;
+                margin-bottom: 18px;
+            }
+
+            .service-row img {
+                width: 96px;
+                height: 70px;
+            }
+
+            .service-row h3 {
+                font-size: 15px;
+            }
+
+            .service-row p {
+                font-size: 11px;
+            }
+
+            .service-cards {
+                margin-top: 42px;
+                grid-template-columns: 1fr;
+                gap: 18px;
+            }
+
+            .service-card {
+                min-height: auto;
+            }
+        }
+
+        /* ================= PORTFOLIO SECTION ================= */
+        .portfolio {
+            background: var(--dark2);
+            padding: 62px 0 92px;
+            position: relative;
+            z-index: 1;
+        }
+
+        .portfolio-grid {
+            display: grid;
+            grid-template-columns: repeat(2, 1fr);
+            gap: 23px;
+        }
+
+        .project-card {
+            background: #23242f;
+            padding: 13px 14px 15px;
+        }
+
+        .project-top {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            gap: 10px;
+            margin-bottom: 7px;
+        }
+
+        .project-top span,
+        .project-top a {
+            color: var(--yellow);
+            font-size: 10px;
+            font-weight: 600;
+        }
+
+        .project-top a i {
+            margin-right: 4px;
+        }
+
+        .project-card h3 {
+            font-size: 17px;
+            margin-bottom: 12px;
+        }
+
+        .project-card img {
+            width: 100%;
+            height: 188px;
+            object-fit: cover;
+        }
+
+        .portfolio-more {
+            text-align: center;
+            margin-top: 41px;
+        }
+
+        .portfolio-more a {
+            display: inline-block;
+            padding: 9px 21px;
+            border: 1px solid var(--yellow);
+            color: var(--yellow);
+            border-radius: 999px;
+            font-size: 11px;
+            font-weight: 700;
+        }
+
+        @media (max-width: 768px) {
+            .portfolio-grid {
+                grid-template-columns: 1fr;
+            }
+        }
+
+        @media (max-width: 576px) {
+            .portfolio {
+                padding: 45px 0 70px;
+            }
+
+            .project-card img {
+                height: 165px;
+            }
+        }
+
+        /* ================= TESTIMONIAL SECTION ================= */
+        .testimonial {
+            background: var(--body);
+            padding: 80px 0 0;
+        }
+
+        .testimonial-box {
+            display: grid;
+            grid-template-columns: 350px 1fr;
+            gap: 70px;
+            align-items: center;
+            padding-bottom: 72px;
+            border-bottom: 1px solid var(--line);
+        }
+
+        .testimonial-image img {
+            width: 350px;
+            height: 350px;
+            object-fit: cover;
+        }
+
+        .quote {
+            color: var(--yellow);
+            font-size: 35px;
+            margin-bottom: 13px;
+        }
+
+        .testimonial-text p {
+            max-width: 520px;
+            color: #c8cad3;
+            font-size: 14px;
+            line-height: 1.65;
+        }
+
+        .client {
+            margin-top: 24px;
+        }
+
+        .client h4 {
+            font-size: 14px;
+            margin-bottom: 7px;
+        }
+
+        .client span {
+            color: var(--muted2);
+            font-size: 11px;
+        }
+
+        .rating-line {
+            max-width: 520px;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-top: 28px;
+        }
+
+        .rating {
+            color: var(--yellow);
+            font-size: 29px;
+            font-weight: 800;
+        }
+
+        .rating small {
+            color: var(--muted);
+            font-size: 13px;
+            font-weight: 400;
+        }
+
+        .testimonial-arrows {
+            display: flex;
+            align-items: center;
+            gap: 12px;
+        }
+
+        .testimonial-arrows span {
+            width: 35px;
+            height: 35px;
+            border-radius: 50%;
+            display: grid;
+            place-items: center;
+            border: 1px solid var(--yellow);
+            color: var(--yellow);
+        }
+
+        .testimonial-arrows span:last-child {
+            background: var(--yellow);
+            color: var(--dark);
+        }
+
+        @media (max-width: 900px) {
+            .testimonial-box {
+                grid-template-columns: 1fr;
+                gap: 35px;
+                text-align: center;
+            }
+
+            .testimonial-image img {
+                margin: 0 auto;
+            }
+
+            .testimonial-text p,
+            .rating-line {
+                max-width: 100%;
+            }
+        }
+
+        @media (max-width: 576px) {
+            .testimonial {
+                padding-top: 58px;
+            }
+
+            .testimonial-image img {
+                width: 100%;
+                height: 280px;
+            }
+
+            .rating-line {
+                flex-direction: column;
+                gap: 20px;
+            }
+        }
+
+        /* ================= HIRE SECTION ================= */
+        .hire {
+            background: var(--body);
+            overflow: hidden;
+        }
+
+        .hire-box {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            align-items: center;
+            gap: 50px;
+            padding: 36px 0 0;
+        }
+
+        .hire h2 {
+            font-size: clamp(30px, 4vw, 40px);
+            line-height: 1.18;
+            letter-spacing: -.4px;
+            margin-bottom: 20px;
+        }
+
+        .hire p {
+            color: var(--muted);
+            max-width: 465px;
+            font-size: 13px;
+            line-height: 1.75;
+            margin-bottom: 28px;
+        }
+
+        .hire-buttons {
+            display: flex;
+            gap: 14px;
+            align-items: center;
+        }
+
+        .hire-buttons a {
+            min-width: 106px;
+            height: 39px;
+            padding: 0 18px;
+            border-radius: 999px;
+            display: inline-flex;
+            align-items: center;
+            justify-content: center;
+            gap: 8px;
+            color: var(--dark);
+            background: var(--yellow);
+            font-size: 12px;
+            font-weight: 700;
+        }
+
+        .hire-buttons a:first-child {
+            background: transparent;
+            border: 1px solid var(--yellow);
+            color: var(--yellow);
+        }
+
+        .hire-image {
+            min-height: 360px;
+            position: relative;
+            display: flex;
+            justify-content: center;
+            align-items: flex-end;
+        }
+
+        .hire-circle {
+            width: 410px;
+            height: 410px;
+            border-radius: 50%;
+            background: #2d2e3b;
+            position: absolute;
+            bottom: -118px;
+            left: 50%;
+            transform: translateX(-50%);
+        }
+
+        .hire-image img {
+            height: 410px;
+            width: 390px;
+            object-fit: cover;
+            object-position: center top;
+            position: relative;
+            z-index: 2;
+
+        }
+
+        @media (max-width: 850px) {
+            .hire-box {
+                grid-template-columns: 1fr;
+                text-align: center;
+            }
+
+            .hire p {
+                margin-left: auto;
+                margin-right: auto;
+            }
+
+            .hire-buttons {
+                justify-content: center;
+            }
+        }
+
+        @media (max-width: 576px) {
+            .hire-box {
+                padding-top: 30px;
+            }
+
+            .hire-buttons {
+                flex-wrap: wrap;
+            }
+
+            .hire-image {
+                min-height: 320px;
+            }
+
+            .hire-image img {
+                height: 330px;
+                width: 315px;
+            }
+
+            .hire-circle {
+                width: 310px;
+                height: 310px;
+                bottom: -80px;
+            }
+        }
+
+        /* ================= FOOTER SECTION ================= */
+        .footer {
+            background: var(--dark2);
+            padding: 66px 0 20px;
+        }
+
+        .footer-grid {
+            display: grid;
+            grid-template-columns: repeat(4, 1fr);
+            gap: 38px;
+        }
+
+        .footer h3 {
+            font-size: 17px;
+            margin-bottom: 24px;
+        }
+
+        .footer ul {
+            list-style: none;
+        }
+
+        .footer li,
+        .footer p {
+            color: var(--muted);
+            font-size: 12px;
+            line-height: 1.7;
+        }
+
+        .footer li {
+            margin-bottom: 13px;
+        }
+
+        .footer-social {
+            display: flex;
+            align-items: center;
+            gap: 12px;
+            margin-top: 20px;
+        }
+
+        .footer-social a {
+            width: 27px;
+            height: 27px;
+            border-radius: 50%;
+            display: grid;
+            place-items: center;
+            color: var(--yellow);
+            background: #454657;
+            font-size: 12px;
+        }
+
+        .footer-bottom {
+            margin-top: 50px;
+            padding-top: 18px;
+            border-top: 1px solid var(--line);
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            gap: 20px;
+            color: var(--muted);
+            font-size: 11px;
+        }
+
+        .footer-bottom span {
+            color: var(--yellow);
+        }
+
+        @media (max-width: 850px) {
+            .footer-grid {
+                grid-template-columns: repeat(2, 1fr);
+            }
+        }
+
+        @media (max-width: 576px) {
+            .footer {
+                padding-top: 52px;
+            }
+
+            .footer-grid {
+                grid-template-columns: 1fr 1fr;
+                gap: 32px 22px;
+            }
+
+            .footer-bottom {
+                flex-direction: column;
+                text-align: center;
+            }
+        }
+    </style>
+</head>
+
+<body>
+    <section class="hero" id="home">
+        <div class="container">
+            <nav class="navbar">
+                <a href="#home" class="logo"><i class="fa-solid fa-face-smile"></i> Adams</a>
+
+                <ul class="menu">
+                    <li><a href="#home">Home</a></li>
+                    <li><a href="#portfolio">Portfolio</a></li>
+                    <li><a href="#testimonial">Testimonial</a></li>
+                    <li><a href="#about">About</a></li>
+                </ul>
+
+                <div class="nav-icons">
+                    <i class="fa-solid fa-globe"></i>
+                    <i class="fa-brands fa-linkedin-in"></i>
+                    <i class="fa-solid fa-bars"></i>
+                </div>
+            </nav>
+
+            <div class="hero-content">
+                <div class="hero-left">
+                    <h2>I’m</h2>
+                    <h1>James Adams</h1>
+                    <div class="hero-line"></div>
+                    <p>A freelancer who provides services for digital programming and design content needs for all
+                        businesses with more than 10 years of experience.</p>
+                </div>
+
+                <div class="hero-person">
+                    <div class="hero-circle"></div>
+                    <img src="https://images.unsplash.com/photo-1500648767791-00dcc994a43e?auto=format&fit=crop&w=600&q=90"
+                        alt="James Adams">
+                </div>
+
+                <div class="hero-right">
+                    <span>Services</span>
+                    <h3>Let's build quality products in programming and design with my services</h3>
+                    <a href="#needs" class="show-more">show more <i class="fa-solid fa-arrow-right"></i></a>
+                    <div class="hero-social">
+                        <a href="#"><i class="fa-brands fa-facebook-f"></i></a>
+                        <a href="#"><i class="fa-brands fa-twitter"></i></a>
+                        <a href="#"><i class="fa-brands fa-instagram"></i></a>
+                        <a href="#"><i class="fa-brands fa-pinterest-p"></i></a>
+                    </div>
+                </div>
+            </div>
+
+            <div class="brand-strip">
+                <div class="brand-box meta-logo"><i class="fa-brands fa-meta"></i><span>Meta</span></div>
+                <div class="brand-box google-logo">
+                    <span>G</span><span>o</span><span>o</span><span>g</span><span>l</span><span>e</span>
+                </div>
+                <div class="brand-box linkedin-logo">Linked <i class="fa-brands fa-linkedin"></i></div>
+                <div class="brand-box slack-logo"><i class="fa-brands fa-slack"></i> slack</div>
+            </div>
+        </div>
+    </section>
+
+    <section class="needs" id="needs">
+        <div class="container">
+            <div class="needs-grid">
+                <div class="needs-left">
+                    <h2>What Can I Do For<br>Your Needs</h2>
+                    <p class="needs-intro">It is easier to entrust the work to the experts because they are able to
+                        provide the best results with reliable quality.</p>
+                    <div class="stats">
+                        <div class="stat">
+                            <h3>250+</h3>
+                            <span>Project Completed</span>
+                        </div>
+                        <div class="stat">
+                            <h3>100+</h3>
+                            <span>Community Network</span>
+                        </div>
+                        <div class="stat">
+                            <h3>30+</h3>
+                            <span>Contract Remote</span>
+                        </div>
+                        <div class="stat">
+                            <h3>10+</h3>
+                            <span>Years Experience</span>
+                        </div>
+                    </div>
+                </div>
+
+                <div class="service-list">
+                    <div class="service-row">
+                        <img src="https://images.unsplash.com/photo-1558655146-9f40138edfeb?auto=format&fit=crop&w=400&q=80"
+                            alt="UI UX Design">
+                        <div>
+                            <h3>UI/UX Design</h3>
+                            <p>117 Project</p>
+                        </div>
+                        <div class="arrow">→</div>
+                    </div>
+
+                    <div class="service-row">
+                        <img src="https://images.unsplash.com/photo-1498050108023-c5249f4df085?auto=format&fit=crop&w=400&q=80"
+                            alt="Front End Develop">
+                        <div>
+                            <h3>Front End Develop</h3>
+                            <p>84 Project</p>
+                        </div>
+                        <div class="arrow">→</div>
+                    </div>
+
+                    <div class="service-row">
+                        <img src="https://images.unsplash.com/photo-1516321318423-f06f85e504b3?auto=format&fit=crop&w=400&q=80"
+                            alt="Mobile App Develop">
+                        <div>
+                            <h3>Mobile App Develop</h3>
+                            <p>32 Project</p>
+                        </div>
+                        <div class="arrow">→</div>
+                    </div>
+                </div>
+            </div>
+
+            <div class="service-cards">
+                <div class="service-card">
+                    <div class="icon"><i class="fa-solid fa-pen-ruler"></i></div>
+                    <h3>UI/UX Design</h3>
+                    <p>Create a beautiful and useful UI display for ease of use of the application for users.</p>
+                </div>
+
+                <div class="service-card">
+                    <div class="icon"><i class="fa-solid fa-window-restore"></i></div>
+                    <h3>Web Programming</h3>
+                    <p>Build a quality website with the best technology and optimization on search engines.</p>
+                </div>
+
+                <div class="service-card">
+                    <div class="icon"><i class="fa-solid fa-table-cells-large"></i></div>
+                    <h3>Mobile Development</h3>
+                    <p>Create an app from your own business for a more professional business performance.</p>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <section class="portfolio" id="portfolio">
+        <div class="container">
+            <div class="portfolio-grid">
+                <div class="project-card">
+                    <div class="project-top"><span>Mobile App Design</span><a href="#"><i
+                                class="fa-solid fa-folder"></i>Case Study</a></div>
+                    <h3>Travel Mobile App</h3>
+                    <img src="https://images.unsplash.com/photo-1551650975-87deedd944c3?auto=format&fit=crop&w=700&q=85"
+                        alt="Travel Mobile App">
+                </div>
+
+                <div class="project-card">
+                    <div class="project-top"><span>Web Design</span><a href="#"><i class="fa-solid fa-folder"></i>Case
+                            Study</a></div>
+                    <h3>Real Estate Landing Page</h3>
+                    <img src="https://images.unsplash.com/photo-1560518883-ce09059eeffa?auto=format&fit=crop&w=700&q=85"
+                        alt="Real Estate Landing Page">
+                </div>
+
+                <div class="project-card">
+                    <div class="project-top"><span>Web Design</span><a href="#"><i class="fa-solid fa-folder"></i>Case
+                            Study</a></div>
+                    <h3>Coffe Shop Website</h3>
+                    <img src="https://images.unsplash.com/photo-1495474472287-4d71bcdd2085?auto=format&fit=crop&w=700&q=85"
+                        alt="Coffee Shop Website">
+                </div>
+
+                <div class="project-card">
+                    <div class="project-top"><span>Mobile App Design</span><a href="#"><i
+                                class="fa-solid fa-folder"></i>Case Study</a></div>
+                    <h3>Sneakers Store App</h3>
+                    <img src="https://images.unsplash.com/photo-1542291026-7eec264c27ff?auto=format&fit=crop&w=700&q=85"
+                        alt="Sneakers Store App">
+                </div>
+
+                <div class="project-card">
+                    <div class="project-top"><span>Mobile App Design</span><a href="#"><i
+                                class="fa-solid fa-folder"></i>Case Study</a></div>
+                    <h3>Hotel Booking App</h3>
+                    <img src="https://images.unsplash.com/photo-1566073771259-6a8506099945?auto=format&fit=crop&w=700&q=85"
+                        alt="Hotel Booking App">
+                </div>
+
+                <div class="project-card">
+                    <div class="project-top"><span>Web Design</span><a href="#"><i class="fa-solid fa-folder"></i>Case
+                            Study</a></div>
+                    <h3>Coworking Space Website</h3>
+                    <img src="https://images.unsplash.com/photo-1497366754035-f200968a6e72?auto=format&fit=crop&w=700&q=85"
+                        alt="Coworking Space Website">
+                </div>
+            </div>
+
+            <div class="portfolio-more">
+                <a href="#">More Portfolio</a>
+            </div>
+        </div>
+    </section>
+
+    <section class="testimonial" id="testimonial">
+        <div class="container">
+            <div class="testimonial-box">
+                <div class="testimonial-image">
+                    <img src="https://images.unsplash.com/photo-1506794778202-cad84cf45f1d?auto=format&fit=crop&w=500&q=90"
+                        alt="Edward Collind">
+                </div>
+
+                <div class="testimonial-text">
+                    <div class="quote"><i class="fa-solid fa-quote-left"></i></div>
+                    <p>Adams is a professional worker who always gives results that are beyond our expectations and
+                        always provides solutions to produce better products, thanks for your cooperation.</p>
+                    <div class="client">
+                        <h4>Edward Collind</h4>
+                        <span>CTO at Gojek Inc</span>
+                    </div>
+                    <div class="rating-line">
+                        <div class="rating">04<small>/10</small></div>
+                        <div class="testimonial-arrows">
+                            <span><i class="fa-solid fa-angle-left"></i></span>
+                            <span><i class="fa-solid fa-angle-right"></i></span>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <section class="hire" id="about">
+        <div class="container hire-box">
+            <div>
+                <h2>Let's Hire Me And Make<br>The Best Product</h2>
+                <p>Contact me if you are interested in entrusting your work to me, or you can check out my YouTube
+                    channel to see how I work, thanks.</p>
+                <div class="hire-buttons">
+                    <a href="#"><i class="fa-brands fa-youtube"></i>Youtube</a>
+                    <a href="#">Contact Me</a>
+                </div>
+            </div>
+
+            <div class="hire-image">
+                <div class="hire-circle"></div>
+                <img src="https://images.unsplash.com/photo-1507003211169-0a1dd7228f2d?auto=format&fit=crop&w=600&q=90"
+                    alt="Hire Me">
+            </div>
+        </div>
+    </section>
+
+    <footer class="footer">
+        <div class="container">
+            <div class="footer-grid">
+                <div>
+                    <h3>Services</h3>
+                    <ul>
+                        <li>UI/UX Design</li>
+                        <li>Web Dev</li>
+                        <li>Mobile Dev</li>
+                        <li>Brand Identity</li>
+                        <li>Copywriting</li>
+                    </ul>
+                </div>
+
+                <div>
+                    <h3>About</h3>
+                    <ul>
+                        <li>My History</li>
+                        <li>Blogs</li>
+                        <li>Newsletter</li>
+                        <li>Pricing List</li>
+                    </ul>
+                </div>
+
+                <div>
+                    <h3>Information</h3>
+                    <ul>
+                        <li>Sitemap</li>
+                        <li>FAQ</li>
+                        <li>Contact Me</li>
+                        <li>Community</li>
+                    </ul>
+                </div>
+
+                <div>
+                    <h3>Get It Touch</h3>
+                    <p>Stay connected with me and let's know more about my service and more explorer me on this.</p>
+                    <div class="footer-social">
+                        <a href="#"><i class="fa-brands fa-facebook-f"></i></a>
+                        <a href="#"><i class="fa-brands fa-twitter"></i></a>
+                        <a href="#"><i class="fa-brands fa-instagram"></i></a>
+                        <a href="#"><i class="fa-brands fa-pinterest-p"></i></a>
+                    </div>
+                </div>
+            </div>
+
+            <div class="footer-bottom">
+                <a href="#home" class="logo"><i class="fa-solid fa-face-smile"></i> Adams</a>
+                <div>© <span>James Adams</span> 2025 all rights reserved</div>
+            </div>
+        </div>
+    </footer>
+</body>
+
+</html>
