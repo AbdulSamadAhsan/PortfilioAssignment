@@ -1,0 +1,72 @@
+%PDF-1.4
+1 0 obj
+<< /Type /Catalog /Pages 2 0 R >>
+endobj
+2 0 obj
+<< /Type /Pages /Kids [3 0 R] /Count 1 >>
+endobj
+3 0 obj
+<< /Type /Page /Parent 2 0 R /MediaBox [0 0 595 842] /Resources << /Font << /F1 4 0 R /F2 5 0 R >> >> /Contents 6 0 R >>
+endobj
+4 0 obj
+<< /Type /Font /Subtype /Type1 /BaseFont /Helvetica /Encoding /WinAnsiEncoding >>
+endobj
+5 0 obj
+<< /Type /Font /Subtype /Type1 /BaseFont /Helvetica-Bold /Encoding /WinAnsiEncoding >>
+endobj
+6 0 obj
+<< /Length 3796 >>
+stream
+BT /F2 23 Tf 0.10 0.12 0.16 rg 1 0 0 1 48 790 Tm (SYED ABDUL SAMAD AHSAN) Tj ET
+BT /F2 12 Tf 0.10 0.12 0.16 rg 1 0 0 1 48 768 Tm (Junior Backend / Full-Stack Developer | PHP, Laravel, Python) Tj ET
+BT /F1 10 Tf 0.10 0.12 0.16 rg 1 0 0 1 48 748 Tm (Karachi, Pakistan | +92 342 1462082 | abdulsamadahsan@gmail.com) Tj ET
+BT /F1 10 Tf 0.10 0.12 0.16 rg 1 0 0 1 48 733 Tm (GitHub: github.com/AbdulSamadAhsan) Tj ET
+BT /F1 10 Tf 0.10 0.12 0.16 rg 1 0 0 1 48 718 Tm (Portfolio: developer-portfolio-pi-sooty.vercel.app) Tj ET
+0.25 0.28 0.34 rg 0.75 w 48 685 m 547 685 l S
+BT /F2 12 Tf 0.10 0.12 0.16 rg 1 0 0 1 48 690 Tm (PROFESSIONAL SUMMARY) Tj ET
+BT /F1 10.5 Tf 0.10 0.12 0.16 rg 1 0 0 1 48 672 Tm (Early-career backend developer with professional PHP internship experience and) Tj ET
+BT /F1 10.5 Tf 0.10 0.12 0.16 rg 1 0 0 1 48 658 Tm (personal projects in Laravel, REST APIs, Node.js and Python. Experienced with) Tj ET
+BT /F1 10.5 Tf 0.10 0.12 0.16 rg 1 0 0 1 48 644 Tm (relational and document databases; building skills in AI integration and n8n automation.) Tj ET
+0.25 0.28 0.34 rg 0.75 w 48 611 m 547 611 l S
+BT /F2 12 Tf 0.10 0.12 0.16 rg 1 0 0 1 48 616 Tm (TECHNICAL SKILLS) Tj ET
+BT /F1 10.5 Tf 0.10 0.12 0.16 rg 1 0 0 1 48 598 Tm (Languages: PHP, Python, JavaScript, SQL, HTML, CSS) Tj ET
+BT /F1 10.5 Tf 0.10 0.12 0.16 rg 1 0 0 1 48 584 Tm (Backend: Laravel, Flask, Node.js, Express, REST APIs, OOP, authentication) Tj ET
+BT /F1 10.5 Tf 0.10 0.12 0.16 rg 1 0 0 1 48 570 Tm (Frontend: React, Blade, Bootstrap, Tailwind CSS) Tj ET
+BT /F1 10.5 Tf 0.10 0.12 0.16 rg 1 0 0 1 48 556 Tm (Databases: MySQL, MongoDB, PostgreSQL fundamentals) Tj ET
+BT /F1 10.5 Tf 0.10 0.12 0.16 rg 1 0 0 1 48 542 Tm (Tools: Git, GitHub, Postman, automated testing, n8n, Groq and Gemini APIs) Tj ET
+0.25 0.28 0.34 rg 0.75 w 48 509 m 547 509 l S
+BT /F2 12 Tf 0.10 0.12 0.16 rg 1 0 0 1 48 514 Tm (PROFESSIONAL EXPERIENCE) Tj ET
+BT /F2 11 Tf 0.10 0.12 0.16 rg 1 0 0 1 48 496 Tm (PHP Developer Intern | GoProAlpha | Started August 2024) Tj ET
+BT /F1 10.5 Tf 0.10 0.12 0.16 rg 1 0 0 1 48 479 Tm (- Debugged website issues and implemented new PHP functionality.) Tj ET
+0.25 0.28 0.34 rg 0.75 w 48 446 m 547 446 l S
+BT /F2 12 Tf 0.10 0.12 0.16 rg 1 0 0 1 48 451 Tm (SELECTED PROJECTS) Tj ET
+BT /F2 11 Tf 0.10 0.12 0.16 rg 1 0 0 1 48 433 Tm (Agentic AI Chatbot | Python, Flask, Groq, Gemini, MongoDB) Tj ET
+BT /F1 10.5 Tf 0.10 0.12 0.16 rg 1 0 0 1 48 417 Tm (- Integrated selectable AI providers and a two-stage response refinement workflow.) Tj ET
+BT /F1 10.5 Tf 0.10 0.12 0.16 rg 1 0 0 1 48 403 Tm (- Implemented conversation storage and documented provider failure handling.) Tj ET
+BT /F1 9.5 Tf 0.10 0.12 0.16 rg 1 0 0 1 48 389 Tm (github.com/AbdulSamadAhsan/aiagent) Tj ET
+BT /F2 11 Tf 0.10 0.12 0.16 rg 1 0 0 1 48 367 Tm (SHOP.CO E-commerce API | Node.js, Express, MongoDB, Stripe) Tj ET
+BT /F1 10.5 Tf 0.10 0.12 0.16 rg 1 0 0 1 48 351 Tm (- Developed API workflows for catalog, carts, orders, coupons and payments.) Tj ET
+BT /F1 10.5 Tf 0.10 0.12 0.16 rg 1 0 0 1 48 337 Tm (- Included automated tests and Stripe integration in the project.) Tj ET
+BT /F1 9.5 Tf 0.10 0.12 0.16 rg 1 0 0 1 48 323 Tm (github.com/AbdulSamadAhsan/shopco-api) Tj ET
+BT /F2 11 Tf 0.10 0.12 0.16 rg 1 0 0 1 48 301 Tm (Flask REST API | Python, Flask, JSON) Tj ET
+BT /F1 10.5 Tf 0.10 0.12 0.16 rg 1 0 0 1 48 285 Tm (- Built Flask routes and a read-only product endpoint returning structured JSON.) Tj ET
+BT /F1 9.5 Tf 0.10 0.12 0.16 rg 1 0 0 1 48 271 Tm (github.com/AbdulSamadAhsan/flaskcoursewithpython) Tj ET
+0.25 0.28 0.34 rg 0.75 w 48 238 m 547 238 l S
+BT /F2 12 Tf 0.10 0.12 0.16 rg 1 0 0 1 48 243 Tm (EDUCATION) Tj ET
+BT /F1 10.5 Tf 0.10 0.12 0.16 rg 1 0 0 1 48 225 Tm (Bachelor of Computer Science studies | University of Karachi) Tj ET
+endstream
+endobj
+xref
+0 7
+0000000000 65535 f 
+0000000009 00000 n 
+0000000058 00000 n 
+0000000115 00000 n 
+0000000251 00000 n 
+0000000348 00000 n 
+0000000450 00000 n 
+trailer
+<< /Size 7 /Root 1 0 R >>
+startxref
+4297
+%%EOF
