@@ -155,4 +155,5 @@ def process():
 <script>
 (()=>{const form=document.getElementById('contactForm');if(!form)return;const subject=form.elements.namedItem('subject'),message=form.elements.namedItem('message');document.querySelectorAll('.price-quote').forEach(link=>link.addEventListener('click',()=>{if(!subject.value)subject.value=link.dataset.subject;if(!message.value.trim())message.value='I would like a quote for '+link.dataset.service+'.\n\nProject requirements: \nBudget: \nPreferred timeline: '}))})();
 </script>
+<script src="./assistant.js" defer></script>
 </body></html>
