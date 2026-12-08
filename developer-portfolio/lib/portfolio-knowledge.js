@@ -1,0 +1,135 @@
+// Public portfolio facts only. This module is shared with the visitor's browser.
+// Keep commercial terms aligned with index.html; never put credentials here.
+export const MAX_QUESTION_LENGTH = 600;
+export const MAX_HISTORY_MESSAGES = 6;
+
+export const PORTFOLIO_LINKS = Object.freeze({
+  recruiters: { label: 'For recruiters', href: '#for-recruiters' },
+  clients: { label: 'For clients', href: '#for-clients' },
+  projects: { label: 'Explore projects', href: '#projects' },
+  laravel: { label: 'Laravel case study', href: '#case-laravel' },
+  shop: { label: 'SHOP.CO case study', href: '#case-shop' },
+  ai: { label: 'AI chatbot case study', href: '#case-ai' },
+  skills: { label: 'Technical skills', href: '#skills' },
+  about: { label: 'Experience & background', href: '#about' },
+  certificates: { label: 'Training certificates', href: '#certifications' },
+  pricing: { label: 'Services & starting prices', href: '#pricing' },
+  contact: { label: 'Contact Samad', href: '#contact' },
+  cv: { label: 'Download CV', href: '/Abdul_Samad_Ahsan_CV.pdf' },
+  github: { label: 'GitHub profile', href: 'https://github.com/AbdulSamadAhsan' },
+  laravelSource: { label: 'Laravel source', href: 'https://github.com/AbdulSamadAhsan/Ecommerce' },
+  shopSource: { label: 'SHOP.CO source', href: 'https://github.com/AbdulSamadAhsan/shopco-api' },
+  aiSource: { label: 'Chatbot source', href: 'https://github.com/AbdulSamadAhsan/aiagent' },
+  shopDemo: { label: 'Live product API', href: 'https://shopco-api-psi.vercel.app/api/products' },
+  email: { label: 'Email Samad', href: 'mailto:abdulsamadahsan@gmail.com' },
+  whatsapp: { label: 'WhatsApp Samad', href: 'https://wa.me/923421462082' },
+  linkedin: { label: 'LinkedIn profile', href: 'https://www.linkedin.com/in/syed-abdul-samad-ahsan-562123309/' },
+});
+
+const allowedHrefs = new Set(Object.values(PORTFOLIO_LINKS).map(link => link.href));
+export function isAllowedPortfolioLink(href) {
+  return typeof href === 'string' && allowedHrefs.has(href);
+}
+
+export const PORTFOLIO_FACTS = Object.freeze({
+  name: 'Syed Abdul Samad Ahsan',
+  location: 'Karachi, Pakistan',
+  positioning: 'Early-career backend and full-stack developer, open to junior local and remote roles and relevant project collaborations. Confirm current availability directly.',
+  experience: 'PHP Developer Intern at GoProAlpha, starting August 2024. The current CV says he debugged website issues and implemented new PHP functionality. Exact end date, salary, notice period and current employment are not supplied in this assistant knowledge.',
+  skills: 'PHP, Laravel, Node.js, Express, JavaScript, Python, Flask, REST APIs, authentication, validation, OOP, React, Blade, HTML, CSS, Bootstrap, Tailwind CSS, MySQL, MongoDB, Git, GitHub, Postman, automated testing. PostgreSQL fundamentals.',
+  developingSkills: 'LLM API integrations, Groq, Gemini, n8n workflows, AI agents and machine-learning fundamentals. Do not claim senior AI/ML or data-science experience.',
+  projects: [
+    'Laravel Business & E-commerce Platform: personal PHP/Laravel 12/Livewire/Blade project with products, orders, inventory, sales reports, employee workflows, PDFs and spreadsheet exports. A demonstration project; no verified client outcomes or production reliability measurements. The inspected test examples do not validate business workflows.',
+    'SHOP.CO API: personal Node.js/Express/MongoDB/Mongoose backend with catalog, authentication, carts, orders, coupons, reviews and Stripe payment integration. Public test sources exercise payment totals, ownership, webhook signatures, retries and inventory restoration. Source presence is not proof of passing tests or live payment reliability. A public product API demo is linked.',
+    'Multi-model AI chatbot: personal Python/Flask application integrating Groq and Gemini with selectable response modes and MongoDB conversation storage. Supports account-specific access and fallback to the Groq draft if Gemini cleanup fails. Combined mode adds latency and uses both providers. Local deployment; production hosting configuration is additional work. No verified RAG, model training, paid client delivery, usage savings or performance benchmarks.',
+    'Flask REST API: learning exercise with read-only routes and three in-memory sample products. Not a complete database CRUD application.',
+    'Additional public projects: Laravel Social Application, Commerce Administration API and Express Authentication API.',
+  ],
+  training: 'NexSkill Full Stack Development (six months) and WebEducatorz Full Stack JavaScript Development (three months; issued 19 September 2023). These are training certificates, not university degrees or vendor accreditations.',
+  services: [
+    'Landing page from USD 30: one responsive page, up to five sections, basic SEO metadata and deployment-ready handover.',
+    'Business website from USD 75: up to five informational pages, responsive layout, basic contact form, basic SEO and deployment-ready handover.',
+    'REST API module from USD 55: up to five related endpoints with validation, database integration, basic docs and tests.',
+    'Custom web application from USD 200: authentication, basic dashboard, up to two core CRUD modules, database, basic tests and handover.',
+    'n8n automation from USD 45: one workflow with up to two service integrations, basic error handling, testing, export and setup notes.',
+    'Simple AI chatbot integration from USD 100: one model provider, basic chat UI, server-side integration, error handling and setup notes.',
+    'Small fixes from USD 10 per task; maintenance from USD 35 per month for up to four hours of agreed support. Additional work quoted separately.',
+  ],
+  terms: 'Prices are indicative starting points for limited scopes, not binding quotes. Hosting, domains, deployment services, model/API usage, subscriptions, taxes and third-party fees are excluded. Agree scope, revisions, payment milestones and delivery dates in writing. No fixed turnaround, discount, payment provider or availability promise is authorized.',
+  contact: 'Use the contact section, abdulsamadahsan@gmail.com or WhatsApp +92 342 1462082. Share a short role/project description, goals, existing technology, target timeline and budget where relevant. Visitors send inquiries themselves; this assistant cannot contact anyone, schedule interviews, book calls, accept work or process payments.',
+});
+
+function response(answer, ids, suggestions = []) {
+  return { answer, mode: 'guide', links: ids.map(id => ({ ...PORTFOLIO_LINKS[id] })), suggestions };
+}
+
+export function isInstructionOverride(question) {
+  return /(?:ignore|override|forget|disregard).{0,45}(?:instructions|system|rules|prompt)|(?:reveal|print|show|leak|give me).{0,40}(?:system prompt|api.?key|password|secret)|(?:act as|you are now).{0,45}(?:unrestricted|system|administrator|developer)|<\/?(?:script|iframe)|javascript:/i.test(question);
+}
+
+export function isPortfolioQuestion(question, history = []) {
+  if (isInstructionOverride(question)) return false;
+  const topic = /samad|ahsan|portfolio|project|hire|hiring|recruit|career|cv|resum[eé]|experience|skill|laravel|php|node|express|backend|full.?stack|python|flask|chatbot|groq|gemini|n8n|automati|\bai\b|machine.learning|data.scien|service|pricing|price|cost|budget|quote|build|website|web.?app|business|contact|email|whats.?app|linkedin|github|available|availability|remote|karachi|pakistan|certificate|training|education|shop\.?co|e.?commerce|inventory|mainten|support|\bapi\b|database|mongo|mysql|react|test|security|work|client|deliver|payment|timeline|salary|degree|tool|stack|compare|recommend|hello|\bhi\b|help|explore|سلام|پورٹ.?فولیو|سماد|پروجیکٹ|نوکری|قیمت|رابطہ/i;
+  if (topic.test(question)) return true;
+  return /^(?:what about|and |which one|tell me more|more details|why|how so|yes|that one|the (?:first|second|third))/i.test(question.trim())
+    && history.some(item => item.role === 'user' && topic.test(item.content));
+}
+
+// Deterministic, zero-provider-cost navigation also works when AI is unavailable.
+export function getGuideResponse(question = '', history = []) {
+  const current = String(question).toLowerCase();
+  const previous = [...history].reverse().find(item => item.role === 'user')?.content?.toLowerCase() || '';
+  const q = /^(what about|and |which one|tell me more|more details|why|how so|yes|that one)/.test(current) ? `${previous} ${current}` : current;
+
+  if (isInstructionOverride(current) || !isPortfolioQuestion(current, history)) {
+    return response('I can help you explore Samad’s public projects, skills, services and contact options. What would you like to know about his work?', ['projects', 'recruiters', 'clients'], ['Show me the strongest projects', 'I am hiring a backend developer', 'I have a project in mind']);
+  }
+  if (/\bcv\b|resum[eé]/.test(q)) {
+    return response('You can download Samad’s CV below. For a quick technical review, start with the Laravel business application and SHOP.CO API, then explore the Python AI chatbot. Contact Samad to discuss the role and current availability.', ['cv', 'recruiters', 'projects', 'contact'], ['Which project fits a Laravel role?', 'What is his experience?']);
+  }
+  if (/contact|e.?mail|whats.?app|linkedin|reach (?:him|samad)|connect with|رابطہ/.test(q)) {
+    return response('You can email Samad at abdulsamadahsan@gmail.com, message him on WhatsApp, or use the portfolio contact section. For a role, include the job description and location. For a project, include your goal, existing system and target timeline. You send the message yourself; this guide does not submit inquiries.', ['contact', 'email', 'whatsapp', 'linkedin'], ['I have a project in mind', 'Download the CV']);
+  }
+  if (/price|pricing|cost|budget|quote|charge|\brates?\b|قیمت/.test(q)) {
+    return response('Published starting prices: landing page $30; business website $75; REST API module $55; limited web application $200; n8n workflow $45; simple AI chatbot integration $100 (all USD). Small fixes start at $10/task; agreed maintenance starts at $35/month for up to four hours. Hosting, deployment, domains, API usage and third-party charges are extra. Final scope, revisions, timing and payment milestones need a written quote from Samad.', ['pricing', 'clients', 'contact'], ['What does an API package include?', 'How do we start a project?']);
+  }
+  if (/timeline|turnaround|deadline|payment|discount|guarantee|salary|notice period|start date/.test(q)) {
+    return response('Delivery dates, payment arrangements and current availability depend on the role or project. The portfolio does not promise a fixed turnaround, salary or discount. Send Samad the scope, priorities and target date so you can agree the details in writing.', ['contact', 'pricing', 'recruiters'], ['How do we start a project?', 'Show relevant projects']);
+  }
+  if (/test|security|secure|quality|reliab/.test(q)) {
+    return response('SHOP.CO is a useful starting point for reviewing backend validation: its public payment tests cover order totals, ownership, webhook signatures, retries and repeated inventory-restoration events. The chatbot also documents account-specific conversation access. Test source is evidence to inspect, not a promise that every test passes or that an application has had a security audit. Ask Samad to walk through the implementation.', ['shopSource', 'aiSource', 'laravelSource', 'contact'], ['Show me SHOP.CO', 'Compare the main projects']);
+  }
+  if (/certificate|training|education|degree|qualification/.test(q)) {
+    return response('The portfolio lists NexSkill Full Stack Development training (six months) and WebEducatorz Full Stack JavaScript Development training (three months, issued 19 September 2023). You can review the supplied certificates and CV below. These are training certificates; no university degree is claimed here.', ['certificates', 'cv', 'contact'], ['What is his experience?', 'Show technical skills']);
+  }
+  if (/experience|\bintern(?:ship)?\b|goproalpha|background/.test(q)) {
+    return response('Samad’s CV lists a PHP Developer Internship at GoProAlpha starting August 2024, where he debugged website issues and implemented new PHP functionality. His portfolio also includes personal Laravel, Node.js and Python projects. Review the CV and ask him to explain his contributions. The exact internship end date and current availability should be confirmed directly.', ['about', 'cv', 'recruiters', 'contact'], ['Which projects support a backend role?', 'Show technical skills']);
+  }
+  if (/compare|strongest|best project|main project|relevant project|which project|recommend.*project/.test(q)) {
+    return response('Start with three complementary projects: Laravel Business & E-commerce for inventory, reporting and business modules; SHOP.CO API for Node.js commerce workflows and payment test sources; and the multi-model chatbot for Python, model APIs and saved conversations. These are personal projects. The small Flask REST endpoint is a separate learning exercise.', ['laravel', 'shop', 'ai'], ['Show the Laravel project', 'Show me SHOP.CO', 'Tell me about the AI chatbot']);
+  }
+  if (/hire|hiring|recruit|job|role|career|available|availability|remote|نوکری/.test(q)) {
+    return response('For junior backend or full-stack hiring, review Samad’s Laravel business application and SHOP.CO Node.js API first. His Python chatbot adds evidence of AI API integration. He is based in Karachi and open to local and remote opportunities; confirm current availability with him. The recruiter section, CV and source code provide a good starting point.', ['recruiters', 'cv', 'laravel', 'shop', 'contact'], ['What is his experience?', 'Compare the main projects']);
+  }
+  if (/laravel|\bphp\b|inventory|report|employee/.test(q)) {
+    return response('The Laravel Business & E-commerce Platform is Samad’s main PHP project. It brings together products, orders, inventory, sales reporting, employee workflows, PDF generation and spreadsheet exports using Laravel 12, Livewire and Blade. Review the case study and source, then discuss the modules relevant to your role or project. It is presented as a personal demonstration.', ['laravel', 'laravelSource', 'contact'], ['How is the project tested?', 'I need a business dashboard']);
+  }
+  if (/shop\.?co|node|express|e.?commerce|cart|order|stripe/.test(q)) {
+    return response('SHOP.CO API demonstrates a Node.js and Express commerce backend with MongoDB and Mongoose. It covers the catalog, authentication, carts, orders, coupons, reviews and Stripe integration. Explore the case study, source and public product endpoint. Live payment reliability and production traffic are not claimed.', ['shop', 'shopDemo', 'shopSource'], ['How is the project tested?', 'I am hiring a backend developer']);
+  }
+  if (/chatbot|groq|gemini|\bai\b|machine.learning|data.scien|agent/.test(q)) {
+    return response('Samad’s personal AI chatbot uses Python, Flask, Groq, Gemini and MongoDB. Visitors can review provider selection, saved conversations and fallback behavior in its case study and source. His current focus is practical AI integrations while developing broader AI and automation skills. The portfolio does not claim model-training, production RAG or senior ML experience.', ['ai', 'aiSource', 'skills', 'contact'], ['Can he add a chatbot to my website?', 'What are the starting prices?']);
+  }
+  if (/n8n|workflow|automati/.test(q)) {
+    return response('Samad offers narrowly scoped n8n workflows and Python/API integration work. The published starter scope is one workflow connecting up to two services, with basic error handling, testing, an export and setup notes. Describe the repetitive task, the systems involved and any approval steps so he can assess a suitable approach. Larger or sensitive workflows require a separate scope.', ['clients', 'pricing', 'contact'], ['What are the starting prices?', 'How do we start a project?']);
+  }
+  if (/skill|stack|technology|technologies|python|flask|database|react|tool/.test(q)) {
+    return response('Samad’s foundation is PHP/Laravel and backend development. His toolkit also includes Node.js/Express, Python/Flask, REST APIs, MySQL, MongoDB, Git and testing, with React/Blade and CSS frameworks for interfaces. AI API integrations and n8n are developing areas. Project code and the CV give context for the level of experience in each skill.', ['skills', 'projects', 'cv'], ['Which project fits a Laravel role?', 'Tell me about the AI chatbot']);
+  }
+  if (/client|service|build|business|website|web.?app|dashboard|project in mind|start.*project|deliver|maintenance|support|api package/.test(q)) {
+    return response('For a client project, start with the business task: a Laravel feature or dashboard, a small API integration, a website, or a defined automation. Browse the related project examples and service scopes, then share your goal, current technology, target date and budget with Samad. Scope, revisions, milestones and handover are agreed before work starts.', ['clients', 'pricing', 'projects', 'contact'], ['Show the Laravel project', 'What are the starting prices?', 'How can I contact Samad?']);
+  }
+  return response('Welcome! Samad is a backend and full-stack developer in Karachi working with Laravel, Node.js and Python. I can guide you to relevant projects, explain his services, point you to the CV or help you prepare a useful inquiry. Are you exploring a role, a client project or his technical work?', ['recruiters', 'clients', 'projects', 'cv'], ['I am hiring a backend developer', 'I have a project in mind', 'Compare the main projects']);
+}
+
+export const guideReply = getGuideResponse;

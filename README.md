@@ -1,23 +1,17 @@
-# Portfolio Layout Exercise
+# Abdul Samad Ahsan — developer portfolio
 
-Static portfolio design exercise built with HTML and CSS.
+**Explore the portfolio:** https://developer-portfolio-pi-sooty.vercel.app/
 
-[Live deployment](https://portfilio-assignment.vercel.app)
+Backend and full-stack project work in PHP/Laravel, Node.js and Python, with engineering case studies, recruiter and client starting points, a downloadable CV, service scopes and a Gemini visitor assistant.
 
-## Overview
+The deployed application is in [`developer-portfolio/`](./developer-portfolio/). Its [README](./developer-portfolio/README.md) covers local development, tests, Gemini configuration and deployment.
 
-- Portfolio page layout and styling
-- Local image assets
-- Demonstration content for a sample persona
+```sh
+cd developer-portfolio
+npm run dev
+npm test
+```
 
-## View locally
+No runtime npm dependencies, Docker or Redis are required. The assistant provides an honest curated guide when live AI is unavailable. Provider keys belong only in server environment variables.
 
-Clone the repository and open `index.html` in a browser, or serve the repository through a local static web server. No dependency installation or build step is required.
-
-## Scope
-
-A portfolio layout exercise using a sample persona. The sample biography is demonstration content, not a statement of the author’s experience.
-
-## Author
-
-[Syed Abdul Samad Ahsan](https://github.com/AbdulSamadAhsan)
+The root HTML/CSS files preserve the earlier design exercise; the current Vercel deployment uses the `developer-portfolio` directory.
