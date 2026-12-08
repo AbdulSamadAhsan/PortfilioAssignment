@@ -1,0 +1,80 @@
+/* Recruiter and client journeys. The portfolio's existing theme stays in charge. */
+.hero { padding-top: 70px; gap: 44px; }
+.hero .hero-description { max-width: 610px; }
+.hero .hero-specialties { margin-top: 14px; font-size: 12px; color: var(--accent2); }
+.tour-card { padding: 28px; }
+.tour-card h2 { font-size: clamp(25px, 3vw, 34px); line-height: 1.15; letter-spacing: -.04em; margin: 18px 0 12px; }
+.tour-card > p { font-size: 14px; }
+.tour-options { display: grid; gap: 12px; margin: 24px 0; }
+.tour-option { display: grid; grid-template-columns: 35px 1fr 20px; align-items: center; gap: 12px; padding: 17px 14px; border: 1px solid var(--line); border-radius: 14px; background: var(--bg); }
+.tour-option:hover { border-color: var(--accent); }
+.tour-option > span:first-child { color: var(--accent2); font: 600 12px ui-monospace, monospace; }
+.tour-option strong { display: block; color: var(--text); font-size: 14px; }
+.tour-option small { display: block; margin-top: 4px; color: var(--muted); font-size: 12px; }
+.tour-arrow { color: var(--accent); }
+.tour-card .assistant-invite { width: 100%; }
+.tour-card .tour-note { font-size: 11px; line-height: 1.6; margin-top: 12px; }
+.journey-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 20px; }
+.journey-card { padding: 28px; border: 1px solid var(--line); border-radius: var(--radius); background: var(--panel); scroll-margin-top: 110px; }
+.journey-card h3 { margin: 12px 0; font-size: 25px; line-height: 1.2; letter-spacing: -.035em; }
+.journey-card p { color: var(--muted); font-size: 14px; }
+.journey-list { padding-left: 19px; margin: 20px 0; color: var(--muted); font-size: 13px; }
+.journey-list li { margin: 10px 0; }
+.journey-list strong { color: var(--text); }
+.journey-card .actions { margin-top: 20px; gap: 10px; }
+.journey-card .btn { padding: 11px 14px; font-size: 12px; }
+.journey-card .text-action { display: inline-block; margin-top: 18px; color: var(--accent); font-size: 12px; font-weight: 650; border: 0; background: none; padding: 0; text-align: left; }
+.project.featured-project { border-color: color-mix(in srgb, var(--accent) 36%, var(--line)); }
+.project .project-proof { font-size: 12px; margin-top: -4px; padding: 10px 0 0; color: var(--accent2); }
+.project .project-actions { display: flex; flex-wrap: wrap; gap: 8px; margin: 0 8px 16px; }
+.project .project-actions a { font-size: 12px; font-weight: 650; color: var(--accent); padding: 8px 10px; border: 1px solid var(--line); border-radius: 8px; }
+.project .project-actions a:hover { border-color: var(--accent); }
+.learning-details { margin-top: 24px; border: 1px solid var(--line); background: var(--panel); border-radius: 16px; }
+.learning-details summary { cursor: pointer; padding: 18px 22px; font-size: 14px; font-weight: 650; }
+.learning-details summary:focus-visible { outline: 3px solid var(--accent2); outline-offset: 3px; }
+.learning-content { padding: 0 22px 22px; }
+.learning-content h3 { font-size: 20px; margin: 10px 0; }
+.learning-content p { color: var(--muted); font-size: 13px; max-width: 760px; }
+.learning-content a { display: inline-block; margin-top: 14px; font-size: 13px; color: var(--accent); text-decoration: underline; text-underline-offset: 4px; }
+.case-proof { padding: 18px 20px; margin: 18px 0; border: 1px solid var(--line); border-radius: 14px; background: var(--bg); }
+.case-proof h4 { font-size: 13px; margin: 0 0 10px; color: var(--accent2); }
+.case-proof p { color: var(--muted); font-size: 13px; }
+.case-proof-links { display: flex; flex-wrap: wrap; gap: 10px 18px; margin-top: 12px; }
+.case-proof-links a { font-size: 12px; color: var(--accent); text-decoration: underline; text-underline-offset: 4px; }
+.delivery-steps { display: grid; grid-template-columns: repeat(3, 1fr); gap: 14px; margin: 24px 0; }
+.delivery-step { background: var(--panel); border: 1px solid var(--line); border-radius: 16px; padding: 20px; }
+.delivery-step > span { color: var(--accent2); font: 600 11px ui-monospace, monospace; }
+.delivery-step h3 { font-size: 18px; margin: 7px 0; }
+.delivery-step p { color: var(--muted); font-size: 12px; }
+.price-card .price-description { min-height: 62px; }
+.experience-points { margin: 10px 0 0; padding-left: 17px; color: var(--muted); font-size: 13px; }
+.experience-points li { margin: 5px 0; }
+.experience-date { font-size: 11px !important; margin-top: 4px; }
+.contact-intents { display: flex; flex-wrap: wrap; gap: 9px; margin: 20px 0; }
+.contact-intents button { color: var(--text); background: var(--panel2); border: 1px solid var(--line); padding: 9px 13px; border-radius: 10px; font-size: 12px; }
+.contact-intents button[aria-pressed="true"] { color: var(--ink); background: var(--accent); border-color: var(--accent); }
+.contact-direct { display: grid; gap: 8px; margin-top: 22px; font-size: 13px; }
+.contact-direct a { color: var(--accent); text-decoration: underline; text-underline-offset: 4px; overflow-wrap: anywhere; }
+.brief-hint { font-size: 12px !important; color: var(--muted); margin: 10px 0 20px !important; }
+.arrow-icon { width: 16px; height: 16px; display: inline-block; vertical-align: middle; flex-shrink: 0; }
+.case-card, #contact, #projects, #pricing { scroll-margin-top: 100px; }
+@media (max-width: 950px) {
+  .links { gap: 16px; }
+  .hero { gap: 28px; }
+  .tour-card { padding: 22px; }
+}
+@media (max-width: 720px) {
+  .hero { padding-top: 40px; }
+  .journey-grid, .delivery-steps { grid-template-columns: 1fr; }
+  .journey-card { padding: 23px; }
+  .tour-card { width: 100%; max-width: none; }
+  .case-proof { padding: 15px; }
+  .case-proof-links { flex-direction: column; }
+  .delivery-step { padding: 18px; }
+  .price-card .price-description { min-height: 0; }
+  .contact { margin-bottom: 90px; }
+}
+@media (prefers-reduced-motion: reduce) {
+  html { scroll-behavior: auto; }
+  *, *::before, *::after { transition-duration: .01ms !important; animation-duration: .01ms !important; animation-iteration-count: 1 !important; }
+}
