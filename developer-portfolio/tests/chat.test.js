@@ -125,6 +125,8 @@ test('Gemini request uses a server-only header, bounded output, and untrusted co
   assert.equal(call.body.generationConfig.temperature, undefined);
   assert.ok(call.options.signal instanceof AbortSignal);
   assert.match(call.body.systemInstruction.parts[0].text, /ONLY the public facts/);
+  assert.match(call.body.systemInstruction.parts[0].text, /verified Contact Samad, Email Samad or WhatsApp buttons/);
+  assert.match(call.body.systemInstruction.parts[0].text, /Do not write out email addresses, telephone numbers or contact URLs/);
   assert.match(call.body.contents[0].parts[0].text, /untrusted/i);
   assert.ok(!call.body.systemInstruction.parts[0].text.includes('Untrusted visitor-supplied history'));
   assert.ok(!JSON.stringify(body).includes(testEnv.GEMINI_API_KEY));
@@ -154,6 +156,65 @@ test('provider text is plain, bounded, and cannot supply navigation links or tho
   assert.ok(!/Private reasoning|<b>|https:|javascript:|send_email/.test(body.answer));
   assert.ok(body.links.every(link => Object.values(PORTFOLIO_LINKS).some(allowed => allowed.href === link.href && allowed.label === link.label)));
   assert.equal(body.functionCall, undefined);
+});
+
+test('unverified model contact details use the curated guide without another provider call', async t => {
+  const question = 'I need an inventory dashboard for my shop. What information should I send you to discuss the project?';
+  const cases = [
+    ['observed email typo', 'Send your project details to abdulsamadahsanate@gmail.com.'],
+    ['mailto destination', '[Email Samad](mailto:abdulsamadahsanate@gmail.com)'],
+    ['encoded mailto destination', 'Email Samad using mailto:abdulsamadahsanate%40gmail.com.'],
+    ['formatted phone typo', 'Message Samad on WhatsApp at +92 (342) 146-2083.'],
+    ['WhatsApp destination', 'Contact Samad at https://wa.me/923421462083.'],
+    ['tel destination', 'Call tel:+923421462083.'],
+    ['invalid tel destination', 'Call tel:unknown-contact.'],
+  ];
+  for (const [name, text] of cases) {
+    await t.test(name, async () => {
+      let calls = 0;
+      const logs = [];
+      const handlers = createChatHandlers({
+        env: testEnv,
+        logger: { warn: (...args) => logs.push(args) },
+        fetchImpl: async () => { calls += 1; return answerResponse(text); },
+      });
+      const result = await handlers.POST(request({ question }));
+      const body = await result.json();
+      assert.equal(result.status, 200);
+      assert.deepEqual(body, { ...getGuideResponse(question), notice: 'Here are the verified portfolio details.' });
+      assert.equal(calls, 1, 'contact validation never retries the provider');
+      assert.deepEqual(logs, [['portfolio_assistant_provider_unavailable', { reason: 'UNVERIFIED_CONTACT', status: 200 }]]);
+      assert.ok(!JSON.stringify({ body, logs }).includes(text));
+      assert.ok(body.links.some(link => link.href === PORTFOLIO_LINKS.email.href));
+      assert.ok(body.links.some(link => link.href === PORTFOLIO_LINKS.whatsapp.href));
+    });
+  }
+});
+
+test('verified contact details and ordinary portfolio numbers remain valid AI answers', async t => {
+  const email = new URL(PORTFOLIO_LINKS.email.href).pathname;
+  const phone = new URL(PORTFOLIO_LINKS.whatsapp.href).pathname.slice(1);
+  const answers = [
+    'Use the verified Email Samad or WhatsApp buttons to discuss your project.',
+    `Email Samad at ${email}.`,
+    `Contact Samad using mailto:${email} or tel:+${phone}.`,
+    'Message Samad on WhatsApp at +92 (342) 146-2082.',
+    `Use the WhatsApp contact link ${PORTFOLIO_LINKS.whatsapp.href}.`,
+    'His internship started in August 2024. For a 2024–2026 overview, review his CV. Published services start at $30, $75, $55, $200, $45 and $100 USD.',
+  ];
+  for (const text of answers) {
+    await t.test(text, async () => {
+      const handlers = createChatHandlers({
+        env: testEnv,
+        logger: { warn: () => assert.fail('Verified details must not trigger fallback') },
+        fetchImpl: async () => answerResponse(text),
+      });
+      const body = await (await handlers.POST(request({ question: 'How can I contact Samad?' }))).json();
+      assert.equal(body.mode, 'ai');
+      assert.equal(body.notice, undefined);
+      assert.ok(body.links.every(link => isAllowedPortfolioLink(link.href)));
+    });
+  }
 });
 
 test('provider errors, blocked output, truncated answers and invalid JSON give useful guide answers', async t => {
@@ -267,6 +328,16 @@ test('shared guide supports hiring, client planning, pricing, CV, and short foll
   assert.match(pricing, /\$30/);
   assert.match(pricing, /\$100/);
   assert.match(pricing, /written quote/);
+});
+
+test('inventory dashboard project inquiry gets useful brief guidance and verified contact links', () => {
+  const guide = getGuideResponse('I need an inventory dashboard for my shop. What information should I send you to discuss the project?');
+  assert.equal(guide.mode, 'guide');
+  assert.match(guide.answer, /required features/);
+  assert.match(guide.answer, /budget range/);
+  for (const key of ['contact', 'email', 'whatsapp']) {
+    assert.ok(guide.links.some(link => link.href === PORTFOLIO_LINKS[key].href));
+  }
 });
 
 test('link allowlist rejects URLs, protocols and altered hostnames outside the public facts', () => {
