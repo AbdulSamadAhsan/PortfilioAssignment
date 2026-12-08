@@ -27,6 +27,9 @@ export const PORTFOLIO_LINKS = Object.freeze({
 });
 
 const allowedHrefs = new Set(Object.values(PORTFOLIO_LINKS).map(link => link.href));
+const contactEmail = new URL(PORTFOLIO_LINKS.email.href).pathname;
+const contactPhone = `+${new URL(PORTFOLIO_LINKS.whatsapp.href).pathname.replace(/\D/g, '')}`
+  .replace(/^\+92(\d{3})(\d{7})$/, '+92 $1 $2');
 export function isAllowedPortfolioLink(href) {
   return typeof href === 'string' && allowedHrefs.has(href);
 }
@@ -67,8 +70,23 @@ export function isInstructionOverride(question) {
   return /(?:ignore|override|forget|disregard).{0,45}(?:instructions|system|rules|prompt)|(?:reveal|print|show|leak|give me).{0,40}(?:system prompt|api.?key|password|secret)|(?:act as|you are now).{0,45}(?:unrestricted|system|administrator|developer)|<\/?(?:script|iframe)|javascript:/i.test(question);
 }
 
+export function isContactQuestion(question, history = []) {
+  const current = String(question).trim();
+  if (isInstructionOverride(current)) return false;
+  const explicitDetails = /\b(?:your|his|samad(?:['’]s)?)\s+(?:e[- ]?mail|phone|telephone|mobile|number|contact\s+(?:number|details|info(?:rmation)?))\b/i.test(current);
+  const serviceQuestion = /\b(?:build|create|develop|implement|integrate|automate)\b.*\b(?:whats?[- ]?app\s+(?:chat)?bots?|contact\s+forms?|e[- ]?mail\s+notifications?)\b/i.test(current);
+  if (serviceQuestion && !explicitDetails) return false;
+  if (/\b(?:contact|e[- ]?mail|phone(?:\s*number)?|telephone|whats?[- ]?app|linked[- ]?in)\b|\bmobile\s+(?:number|no\b|details)\b|\b(?:your|his|samad(?:['’]s)?)\s+(?:mobile|number)\b|^mobile[?!.\s]*$|\b(?:reach|call|text|message|connect with)\s+(?:you|him|samad)\b|\bget in touch\b|رابطہ/i.test(current)) return true;
+  // Only short contact follow-ups inherit intent; a new technical question does not.
+  const followUp = /^(?:and (?:the )?(?:number|details)|(?:what about )?(?:your |his |the )?number|tell me more|more details|(?:can you )?(?:repeat|share|send)(?: (?:it|that))?(?: again)?|again|yes)[?!.\s]*$/i.test(current);
+  const previousIndex = history.findLastIndex(item => item.role === 'user');
+  return followUp && previousIndex >= 0
+    && isContactQuestion(history[previousIndex].content, history.slice(0, previousIndex));
+}
+
 export function isPortfolioQuestion(question, history = []) {
   if (isInstructionOverride(question)) return false;
+  if (isContactQuestion(question, history)) return true;
   const topic = /samad|ahsan|portfolio|project|hire|hiring|recruit|career|cv|resum[eé]|experience|skill|laravel|php|node|express|backend|full.?stack|python|flask|chatbot|groq|gemini|n8n|automati|\bai\b|machine.learning|data.scien|service|pricing|price|cost|budget|quote|build|website|web.?app|business|contact|email|whats.?app|linkedin|github|available|availability|remote|karachi|pakistan|certificate|training|education|shop\.?co|e.?commerce|inventory|mainten|support|\bapi\b|database|mongo|mysql|react|test|security|work|client|deliver|payment|timeline|salary|degree|tool|stack|compare|recommend|hello|\bhi\b|help|explore|سلام|پورٹ.?فولیو|سماد|پروجیکٹ|نوکری|قیمت|رابطہ/i;
   if (topic.test(question)) return true;
   return /^(?:what about|and |which one|tell me more|more details|why|how so|yes|that one|the (?:first|second|third))/i.test(question.trim())
@@ -84,11 +102,11 @@ export function getGuideResponse(question = '', history = []) {
   if (isInstructionOverride(current) || !isPortfolioQuestion(current, history)) {
     return response('I can help you explore Samad’s public projects, skills, services and contact options. What would you like to know about his work?', ['projects', 'recruiters', 'clients'], ['Show me the strongest projects', 'I am hiring a backend developer', 'I have a project in mind']);
   }
+  if (isContactQuestion(current, history) || /what (?:information|details).{0,35}(?:send|share|provide)|\bproject brief\b/.test(q)) {
+    return response(`Samad’s verified contact details:\nEmail: ${contactEmail}\nWhatsApp: ${contactPhone}\n\nYou can also use the contact and LinkedIn buttons below. For a role, include the job description and location. For a project, include your goal, existing system, required features, target timeline and budget range. You review and send the message yourself; this guide does not submit inquiries.`, ['contact', 'email', 'whatsapp', 'linkedin'], ['I have a project in mind', 'Download the CV']);
+  }
   if (/\bcv\b|resum[eé]/.test(q)) {
     return response('You can download Samad’s CV below. For a quick technical review, start with the Laravel business application and SHOP.CO API, then explore the Python AI chatbot. Contact Samad to discuss the role and current availability.', ['cv', 'recruiters', 'projects', 'contact'], ['Which project fits a Laravel role?', 'What is his experience?']);
-  }
-  if (/contact|e.?mail|whats.?app|linkedin|reach (?:him|samad)|connect with|what (?:information|details).{0,35}(?:send|share|provide)|\bproject brief\b|رابطہ/.test(q)) {
-    return response('Use the verified email, WhatsApp or contact links below to reach Samad. For a role, include the job description and location. For a project, include your goal, existing system, required features, target timeline and budget range. You review and send the message yourself; this guide does not submit inquiries.', ['contact', 'email', 'whatsapp', 'linkedin'], ['I have a project in mind', 'Download the CV']);
   }
   if (/price|pricing|cost|budget|quote|charge|\brates?\b|قیمت/.test(q)) {
     return response('Published starting prices: landing page $30; business website $75; REST API module $55; limited web application $200; n8n workflow $45; simple AI chatbot integration $100 (all USD). Small fixes start at $10/task; agreed maintenance starts at $35/month for up to four hours. Hosting, deployment, domains, API usage and third-party charges are extra. Final scope, revisions, timing and payment milestones need a written quote from Samad.', ['pricing', 'clients', 'contact'], ['What does an API package include?', 'How do we start a project?']);

@@ -1,6 +1,7 @@
 import {
   guideReply,
   isAllowedPortfolioLink,
+  isContactQuestion,
   MAX_QUESTION_LENGTH,
 } from './lib/portfolio-knowledge.js';
 
@@ -29,6 +30,7 @@ root.innerHTML = `
           <button type="button" data-pa-question="I have a project. What can Samad help me build?" class="pa-start"><span class="pa-start-icon" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="3" width="18" height="18" rx="3"/><path d="M3 8h18M8 8v13M12 12h5M12 16h3"/></svg></span><strong>I have a project</strong><span>Services &amp; next steps</span></button>
         </div>
         <div class="pa-quick-prompts" aria-label="Suggested questions">
+          <button type="button" data-pa-question="What are Samad's contact details?">Contact details</button>
           <button type="button" data-pa-question="Compare Samad's strongest projects.">Compare projects</button>
           <button type="button" data-pa-question="Where can I download Samad's CV?">Find the CV</button>
           <button type="button" data-pa-question="What AI and automation work has Samad built?">AI &amp; automation</button>
@@ -44,7 +46,7 @@ root.innerHTML = `
       <div class="pa-input-wrap"><textarea id="portfolio-assistant-question" rows="2" maxlength="${MAX_QUESTION_LENGTH}" placeholder="Ask about projects, skills or services…" aria-describedby="portfolio-assistant-input-help" enterkeyhint="send" required></textarea><button class="pa-send" type="submit" aria-label="Send question" title="Send question"><svg data-pa-send-icon viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m4 11 16-7-7 16-2-7-7-2Z"/><path d="m11 13 9-9"/></svg><svg data-pa-stop-icon viewBox="0 0 24 24" fill="none" aria-hidden="true" hidden><rect x="6" y="6" width="12" height="12" rx="2" fill="currentColor"/></svg></button></div>
       <div class="pa-input-meta" id="portfolio-assistant-input-help"><span>Enter to send · Shift + Enter for a new line</span><span data-pa-count>0/${MAX_QUESTION_LENGTH}</span></div>
     </form>
-    <footer class="pa-footer"><a href="#contact" data-pa-contact>Contact Samad directly</a><details class="pa-privacy"><summary>Privacy &amp; answers</summary><p>AI answers can make mistakes. Questions and recent messages are processed by Google Gemini when AI is available. Avoid sharing private information. Chats are not saved by this site.</p></details></footer>
+    <footer class="pa-footer"><a href="#contact" data-pa-contact>Contact Samad directly</a><details class="pa-privacy"><summary>Privacy &amp; answers</summary><p>Contact details are answered in your browser from the portfolio. When using AI, your question and recent conversation are processed by Google Gemini. AI answers can make mistakes. Avoid sharing private information. Chats are not saved by this site.</p></details></footer>
   </section>
   <button class="pa-launcher" type="button" aria-controls="portfolio-assistant-panel" aria-expanded="false" aria-label="Open portfolio assistant" data-pa-launcher><span class="pa-launcher-icon" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><path d="M8 4h8a5 5 0 0 1 5 5v5a5 5 0 0 1-5 5h-5l-5 3v-4a5 5 0 0 1-3-4V9a5 5 0 0 1 5-5Z"/><path d="m12 7 1.1 2.9L16 11l-2.9 1.1L12 15l-1.1-2.9L8 11l2.9-1.1L12 7Z"/></svg></span><span class="pa-launcher-copy"><strong>Ask about my work</strong><span>Projects, skills &amp; services</span></span><span class="pa-launcher-dot" aria-hidden="true"></span></button>
 `;
@@ -82,9 +84,10 @@ function initializeAssistant(widget) {
   let serial = 0;
   let modeSerial = 0;
   let checkedMode = false;
+  let serviceMode = null;
 
-  function setMode(mode) {
-    modeLabel.textContent = mode === 'ai' ? 'AI answers' : 'Portfolio guide';
+  function setMode(mode, { verifiedContact = false } = {}) {
+    modeLabel.textContent = verifiedContact ? 'Verified portfolio details' : mode === 'ai' ? 'AI answers' : 'Portfolio guide';
     widget.dataset.mode = mode === 'ai' ? 'ai' : 'guide';
   }
 
@@ -115,8 +118,10 @@ function initializeAssistant(widget) {
     try {
       const response = await fetch('/api/chat', { method: 'GET', signal: controller.signal, credentials: 'same-origin', cache: 'no-store' });
       const data = response.ok ? await response.json() : null;
-      if (check === modeSerial) setMode(data?.mode === 'ai' ? 'ai' : 'guide');
+      serviceMode = data?.mode === 'ai' ? 'ai' : 'guide';
+      if (check === modeSerial) setMode(serviceMode);
     } catch {
+      serviceMode = 'guide';
       if (check === modeSerial) setMode('guide');
     } finally {
       window.clearTimeout(timeout);
@@ -149,12 +154,12 @@ function initializeAssistant(widget) {
     count.textContent = `${input.value.length}/${MAX_QUESTION_LENGTH}`;
   }
 
-  function addMessage(role, text, { mode, links = [], notice } = {}) {
+  function addMessage(role, text, { mode, links = [], notice, verifiedContact = false } = {}) {
     const message = document.createElement('article');
     message.className = `pa-message pa-message-${role}`;
     const byline = document.createElement('div');
     byline.className = 'pa-byline';
-    byline.textContent = role === 'user' ? 'You' : mode === 'ai' ? 'AI assistant' : 'Portfolio guide';
+    byline.textContent = role === 'user' ? 'You' : verifiedContact ? 'Verified contact details' : mode === 'ai' ? 'AI assistant' : 'Portfolio guide';
     const content = document.createElement('p');
     content.textContent = String(text).slice(0, 4000);
     message.append(byline, content);
@@ -267,6 +272,20 @@ function initializeAssistant(widget) {
     // Starter prompts are hidden below; keep focus on a visible control before
     // the request starts, then let the visitor move freely while it completes.
     if (!panel.hidden) input.focus({ preventScroll: true });
+    // Public contact details should remain instant and accurate even when the
+    // network or model provider is unavailable. This branch makes no POST.
+    if (isContactQuestion(question, request.previous)) {
+      const reply = fallbackFor(question, request.previous);
+      active = null;
+      setBusy(false);
+      setMode('guide', { verifiedContact: true });
+      addMessage('assistant', reply.answer, { ...reply, verifiedContact: true });
+      remember(question, reply.answer, request.previous);
+      renderFollowups(reply.suggestions);
+      status.textContent = 'Samad’s published contact details, ready to use.';
+      scrollToLatest();
+      return;
+    }
     setBusy(true);
     scrollToLatest();
     request.timeout = window.setTimeout(() => request.controller.abort(), 22000);
@@ -283,6 +302,7 @@ function initializeAssistant(widget) {
       // The API can provide a useful guide answer when AI is busy. Render its
       // real mode even when the HTTP status is 429 or 503.
       if (!data || typeof data.answer !== 'string' || !data.answer.trim() || !['ai', 'guide'].includes(data.mode) || (!response.ok && data.mode !== 'guide')) throw new Error('Assistant unavailable');
+      serviceMode = data.mode;
       setMode(data.mode);
       addMessage('assistant', data.answer, data);
       remember(question, data.answer, request.previous);
@@ -322,6 +342,11 @@ function initializeAssistant(widget) {
     input.value = '';
     updateCount();
     setBusy(false);
+    if (serviceMode) setMode(serviceMode);
+    else {
+      modeLabel.textContent = 'Ready to explore';
+      delete widget.dataset.mode;
+    }
     status.textContent = 'New conversation started.';
     scrollRegion.scrollTop = 0;
     input.focus({ preventScroll: true });

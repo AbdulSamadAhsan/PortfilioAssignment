@@ -5,6 +5,7 @@ import {
   MAX_QUESTION_LENGTH,
   MAX_HISTORY_MESSAGES,
   getGuideResponse,
+  isContactQuestion,
   isPortfolioQuestion,
   isInstructionOverride,
 } from '../lib/portfolio-knowledge.js';
@@ -223,6 +224,9 @@ export function createChatHandlers({
     if (!input) return json({ error: `Enter a question of 1–${MAX_QUESTION_LENGTH} characters and a short conversation history.` }, 400);
     const { question, history } = input;
     const guide = getGuideResponse(question, history);
+
+    // Verified public contact details never depend on the provider or its rate limit.
+    if (isContactQuestion(question, history)) return json(guide);
 
     // These paths make no provider call, even when an API key exists.
     if (!configured(env) || isInstructionOverride(question) || !isPortfolioQuestion(question, history)) {

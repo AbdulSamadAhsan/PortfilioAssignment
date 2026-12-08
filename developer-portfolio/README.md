@@ -43,6 +43,7 @@ Redeploy after changing an environment variable. The model’s free-tier availab
 ## Assistant behavior
 
 - Questions are answered from the public facts in `lib/portfolio-knowledge.js`. Keep this file and the visible portfolio aligned when updating experience, projects, commercial terms or contact details.
+- Direct contact questions display the verified public email and WhatsApp number from the shared portfolio data. The widget answers these locally; the API also returns them before provider calls and AI request limits. They remain available when Gemini is disabled, busy or unavailable.
 - The browser uses `GET /api/chat` to discover the current mode and `POST /api/chat` for a question with a short conversation history.
 - Gemini receives only the public portfolio context and the visitor’s bounded conversation. The assistant cannot browse, invoke tools, submit a lead, make a booking, send a message or agree commercial terms.
 - Provider credentials stay on the server and are sent to Google in the request header. The client never receives them.
