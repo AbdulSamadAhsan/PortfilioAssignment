@@ -2,6 +2,7 @@ import {
   guideReply,
   isAllowedPortfolioLink,
   isContactQuestion,
+  isTermsQuestion,
   MAX_QUESTION_LENGTH,
 } from './lib/portfolio-knowledge.js';
 
@@ -31,6 +32,7 @@ root.innerHTML = `
         </div>
         <div class="pa-quick-prompts" aria-label="Suggested questions">
           <button type="button" data-pa-question="What are Samad's contact details?">Contact details</button>
+          <button type="button" data-pa-question="What are your terms and conditions?">Terms &amp; conditions</button>
           <button type="button" data-pa-question="Compare Samad's strongest projects.">Compare projects</button>
           <button type="button" data-pa-question="Where can I download Samad's CV?">Find the CV</button>
           <button type="button" data-pa-question="What AI and automation work has Samad built?">AI &amp; automation</button>
@@ -46,7 +48,7 @@ root.innerHTML = `
       <div class="pa-input-wrap"><textarea id="portfolio-assistant-question" rows="2" maxlength="${MAX_QUESTION_LENGTH}" placeholder="Ask about projects, skills or services…" aria-describedby="portfolio-assistant-input-help" enterkeyhint="send" required></textarea><button class="pa-send" type="submit" aria-label="Send question" title="Send question"><svg data-pa-send-icon viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m4 11 16-7-7 16-2-7-7-2Z"/><path d="m11 13 9-9"/></svg><svg data-pa-stop-icon viewBox="0 0 24 24" fill="none" aria-hidden="true" hidden><rect x="6" y="6" width="12" height="12" rx="2" fill="currentColor"/></svg></button></div>
       <div class="pa-input-meta" id="portfolio-assistant-input-help"><span>Enter to send · Shift + Enter for a new line</span><span data-pa-count>0/${MAX_QUESTION_LENGTH}</span></div>
     </form>
-    <footer class="pa-footer"><a href="#contact" data-pa-contact>Contact Samad directly</a><details class="pa-privacy"><summary>Privacy &amp; answers</summary><p>Contact details are answered in your browser from the portfolio. When using AI, your question and recent conversation are processed by Google Gemini. AI answers can make mistakes. Avoid sharing private information. Chats are not saved by this site.</p></details></footer>
+    <footer class="pa-footer"><a href="#contact" data-pa-contact>Contact Samad directly</a><details class="pa-privacy"><summary>Privacy &amp; answers</summary><p>Contact details and published terms are answered in your browser from the portfolio. When using AI, your question and recent conversation are processed by Google Gemini. AI answers can make mistakes. Avoid sharing private information. Chats are not saved by this site.</p></details></footer>
   </section>
   <button class="pa-launcher" type="button" aria-controls="portfolio-assistant-panel" aria-expanded="false" aria-label="Open portfolio assistant" data-pa-launcher><span class="pa-launcher-icon" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><path d="M8 4h8a5 5 0 0 1 5 5v5a5 5 0 0 1-5 5h-5l-5 3v-4a5 5 0 0 1-3-4V9a5 5 0 0 1 5-5Z"/><path d="m12 7 1.1 2.9L16 11l-2.9 1.1L12 15l-1.1-2.9L8 11l2.9-1.1L12 7Z"/></svg></span><span class="pa-launcher-copy"><strong>Ask about my work</strong><span>Projects, skills &amp; services</span></span><span class="pa-launcher-dot" aria-hidden="true"></span></button>
 `;
@@ -86,8 +88,8 @@ function initializeAssistant(widget) {
   let checkedMode = false;
   let serviceMode = null;
 
-  function setMode(mode, { verifiedContact = false } = {}) {
-    modeLabel.textContent = verifiedContact ? 'Verified portfolio details' : mode === 'ai' ? 'AI answers' : 'Portfolio guide';
+  function setMode(mode, { verifiedContact = false, publishedTerms = false } = {}) {
+    modeLabel.textContent = publishedTerms ? 'Published terms' : verifiedContact ? 'Verified portfolio details' : mode === 'ai' ? 'AI answers' : 'Portfolio guide';
     widget.dataset.mode = mode === 'ai' ? 'ai' : 'guide';
   }
 
@@ -154,12 +156,12 @@ function initializeAssistant(widget) {
     count.textContent = `${input.value.length}/${MAX_QUESTION_LENGTH}`;
   }
 
-  function addMessage(role, text, { mode, links = [], notice, verifiedContact = false } = {}) {
+  function addMessage(role, text, { mode, links = [], notice, verifiedContact = false, publishedTerms = false } = {}) {
     const message = document.createElement('article');
     message.className = `pa-message pa-message-${role}`;
     const byline = document.createElement('div');
     byline.className = 'pa-byline';
-    byline.textContent = role === 'user' ? 'You' : verifiedContact ? 'Verified contact details' : mode === 'ai' ? 'AI assistant' : 'Portfolio guide';
+    byline.textContent = role === 'user' ? 'You' : publishedTerms ? 'Published terms' : verifiedContact ? 'Verified contact details' : mode === 'ai' ? 'AI assistant' : 'Portfolio guide';
     const content = document.createElement('p');
     content.textContent = String(text).slice(0, 4000);
     message.append(byline, content);
@@ -272,17 +274,20 @@ function initializeAssistant(widget) {
     // Starter prompts are hidden below; keep focus on a visible control before
     // the request starts, then let the visitor move freely while it completes.
     if (!panel.hidden) input.focus({ preventScroll: true });
-    // Public contact details should remain instant and accurate even when the
-    // network or model provider is unavailable. This branch makes no POST.
-    if (isContactQuestion(question, request.previous)) {
+    // Contact details and published terms stay available without a network or
+    // model provider. Preserve the guide's exact answer and response links.
+    const contactQuestion = isContactQuestion(question, request.previous);
+    const termsQuestion = isTermsQuestion(question, request.previous);
+    if (contactQuestion || termsQuestion) {
       const reply = fallbackFor(question, request.previous);
       active = null;
       setBusy(false);
-      setMode('guide', { verifiedContact: true });
-      addMessage('assistant', reply.answer, { ...reply, verifiedContact: true });
+      const presentation = { verifiedContact: contactQuestion, publishedTerms: termsQuestion };
+      setMode('guide', presentation);
+      addMessage('assistant', reply.answer, { ...reply, ...presentation });
       remember(question, reply.answer, request.previous);
       renderFollowups(reply.suggestions);
-      status.textContent = 'Samad’s published contact details, ready to use.';
+      status.textContent = termsQuestion ? 'Published terms from the portfolio.' : 'Samad’s published contact details, ready to use.';
       scrollToLatest();
       return;
     }
@@ -361,6 +366,10 @@ function initializeAssistant(widget) {
     const target = document.getElementById(decodeURIComponent(destination.hash.slice(1)));
     if (!target) return;
     event.preventDefault();
+    if (destination.hash === '#terms') {
+      const disclosure = target.matches('details') ? target : target.querySelector('details');
+      if (disclosure) disclosure.setAttribute('open', '');
+    }
     closePanel({ restoreFocus: false });
     window.history.pushState(null, '', destination.hash);
     target.scrollIntoView({ behavior: reducedMotion.matches ? 'auto' : 'smooth', block: 'start' });
