@@ -3,6 +3,7 @@ import {
   isAllowedPortfolioLink,
   isContactQuestion,
   isTermsQuestion,
+  isCertificationQuestion,
   MAX_QUESTION_LENGTH,
 } from './lib/portfolio-knowledge.js';
 
@@ -35,7 +36,7 @@ root.innerHTML = `
           <button type="button" data-pa-question="What are your terms and conditions?">Terms &amp; conditions</button>
           <button type="button" data-pa-question="Compare Samad's strongest projects.">Compare projects</button>
           <button type="button" data-pa-question="Where can I download Samad's CV?">Find the CV</button>
-          <button type="button" data-pa-question="What AI and automation work has Samad built?">AI &amp; automation</button>
+          <button type="button" data-pa-question="Which certifications has Samad completed?">Certifications</button>
         </div>
       </div>
       <div class="pa-messages" data-pa-messages role="log" aria-live="polite" aria-relevant="additions" aria-label="Conversation"></div>
@@ -48,7 +49,7 @@ root.innerHTML = `
       <div class="pa-input-wrap"><textarea id="portfolio-assistant-question" rows="2" maxlength="${MAX_QUESTION_LENGTH}" placeholder="Ask about projects, skills or services…" aria-describedby="portfolio-assistant-input-help" enterkeyhint="send" required></textarea><button class="pa-send" type="submit" aria-label="Send question" title="Send question"><svg data-pa-send-icon viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m4 11 16-7-7 16-2-7-7-2Z"/><path d="m11 13 9-9"/></svg><svg data-pa-stop-icon viewBox="0 0 24 24" fill="none" aria-hidden="true" hidden><rect x="6" y="6" width="12" height="12" rx="2" fill="currentColor"/></svg></button></div>
       <div class="pa-input-meta" id="portfolio-assistant-input-help"><span>Enter to send · Shift + Enter for a new line</span><span data-pa-count>0/${MAX_QUESTION_LENGTH}</span></div>
     </form>
-    <footer class="pa-footer"><a href="#contact" data-pa-contact>Contact Samad directly</a><details class="pa-privacy"><summary>Privacy &amp; answers</summary><p>Contact details and published terms are answered in your browser from the portfolio. When using AI, your question and recent conversation are processed by Google Gemini. AI answers can make mistakes. Avoid sharing private information. Chats are not saved by this site.</p></details></footer>
+    <footer class="pa-footer"><a href="#contact" data-pa-contact>Contact Samad directly</a><details class="pa-privacy"><summary>Privacy &amp; answers</summary><p>Contact details, certificates and published terms are answered in your browser from the portfolio. When using AI, your question and recent conversation are processed by Google Gemini. AI answers can make mistakes. Avoid sharing private information. Chats are not saved by this site.</p></details></footer>
   </section>
   <button class="pa-launcher" type="button" aria-controls="portfolio-assistant-panel" aria-expanded="false" aria-label="Open portfolio assistant" data-pa-launcher><span class="pa-launcher-icon" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><path d="M8 4h8a5 5 0 0 1 5 5v5a5 5 0 0 1-5 5h-5l-5 3v-4a5 5 0 0 1-3-4V9a5 5 0 0 1 5-5Z"/><path d="m12 7 1.1 2.9L16 11l-2.9 1.1L12 15l-1.1-2.9L8 11l2.9-1.1L12 7Z"/></svg></span><span class="pa-launcher-copy"><strong>Ask about my work</strong><span>Projects, skills &amp; services</span></span><span class="pa-launcher-dot" aria-hidden="true"></span></button>
 `;
@@ -88,8 +89,8 @@ function initializeAssistant(widget) {
   let checkedMode = false;
   let serviceMode = null;
 
-  function setMode(mode, { verifiedContact = false, publishedTerms = false } = {}) {
-    modeLabel.textContent = publishedTerms ? 'Published terms' : verifiedContact ? 'Verified portfolio details' : mode === 'ai' ? 'AI answers' : 'Portfolio guide';
+  function setMode(mode, { verifiedContact = false, publishedTerms = false, publishedCertificates = false } = {}) {
+    modeLabel.textContent = publishedCertificates ? 'Published certificates' : publishedTerms ? 'Published terms' : verifiedContact ? 'Verified portfolio details' : mode === 'ai' ? 'AI answers' : 'Portfolio guide';
     widget.dataset.mode = mode === 'ai' ? 'ai' : 'guide';
   }
 
@@ -156,12 +157,12 @@ function initializeAssistant(widget) {
     count.textContent = `${input.value.length}/${MAX_QUESTION_LENGTH}`;
   }
 
-  function addMessage(role, text, { mode, links = [], notice, verifiedContact = false, publishedTerms = false } = {}) {
+  function addMessage(role, text, { mode, links = [], notice, verifiedContact = false, publishedTerms = false, publishedCertificates = false } = {}) {
     const message = document.createElement('article');
     message.className = `pa-message pa-message-${role}`;
     const byline = document.createElement('div');
     byline.className = 'pa-byline';
-    byline.textContent = role === 'user' ? 'You' : publishedTerms ? 'Published terms' : verifiedContact ? 'Verified contact details' : mode === 'ai' ? 'AI assistant' : 'Portfolio guide';
+    byline.textContent = role === 'user' ? 'You' : publishedCertificates ? 'Published certificates' : publishedTerms ? 'Published terms' : verifiedContact ? 'Verified contact details' : mode === 'ai' ? 'AI assistant' : 'Portfolio guide';
     const content = document.createElement('p');
     content.textContent = String(text).slice(0, 4000);
     message.append(byline, content);
@@ -179,6 +180,11 @@ function initializeAssistant(widget) {
         if (destination.origin !== window.location.origin && destination.protocol === 'https:') {
           anchor.target = '_blank';
           anchor.rel = 'noopener noreferrer';
+        }
+        if (destination.origin === window.location.origin && ['/NexSkill_Full_Stack_Certificate.pdf', '/WebEducatorz_JavaScript_Certificate.webp'].includes(destination.pathname)) {
+          anchor.target = '_blank';
+          anchor.rel = 'noopener noreferrer';
+          anchor.setAttribute('aria-label', `${anchor.textContent} (opens in a new tab)`);
         }
         if (destination.origin === window.location.origin && destination.pathname.endsWith('/Abdul_Samad_Ahsan_CV.pdf')) anchor.download = 'Abdul_Samad_Ahsan_CV.pdf';
         group.append(anchor);
@@ -274,20 +280,21 @@ function initializeAssistant(widget) {
     // Starter prompts are hidden below; keep focus on a visible control before
     // the request starts, then let the visitor move freely while it completes.
     if (!panel.hidden) input.focus({ preventScroll: true });
-    // Contact details and published terms stay available without a network or
+    // Published contact details, certificates and terms need no network or
     // model provider. Preserve the guide's exact answer and response links.
     const contactQuestion = isContactQuestion(question, request.previous);
     const termsQuestion = isTermsQuestion(question, request.previous);
-    if (contactQuestion || termsQuestion) {
+    const certificationQuestion = isCertificationQuestion(question, request.previous);
+    if (contactQuestion || termsQuestion || certificationQuestion) {
       const reply = fallbackFor(question, request.previous);
       active = null;
       setBusy(false);
-      const presentation = { verifiedContact: contactQuestion, publishedTerms: termsQuestion };
+      const presentation = { verifiedContact: contactQuestion, publishedTerms: termsQuestion, publishedCertificates: certificationQuestion };
       setMode('guide', presentation);
       addMessage('assistant', reply.answer, { ...reply, ...presentation });
       remember(question, reply.answer, request.previous);
       renderFollowups(reply.suggestions);
-      status.textContent = termsQuestion ? 'Published terms from the portfolio.' : 'Samad’s published contact details, ready to use.';
+      status.textContent = certificationQuestion ? 'Published training certificates, ready to view.' : termsQuestion ? 'Published terms from the portfolio.' : 'Samad’s published contact details, ready to use.';
       scrollToLatest();
       return;
     }

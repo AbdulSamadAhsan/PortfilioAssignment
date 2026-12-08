@@ -13,6 +13,8 @@ export const PORTFOLIO_LINKS = Object.freeze({
   skills: { label: 'Technical skills', href: '#skills' },
   about: { label: 'Experience & background', href: '#about' },
   certificates: { label: 'Training certificates', href: '#certifications' },
+  nexskillCertificate: { label: 'View NexSkill certificate (PDF)', href: '/NexSkill_Full_Stack_Certificate.pdf' },
+  webeducatorzCertificate: { label: 'View WebEducatorz certificate', href: '/WebEducatorz_JavaScript_Certificate.webp' },
   pricing: { label: 'Services & starting prices', href: '#pricing' },
   terms: { label: 'Read Terms & Conditions', href: '#terms' },
   contact: { label: 'Contact Samad', href: '#contact' },
@@ -49,7 +51,7 @@ export const PORTFOLIO_FACTS = Object.freeze({
     'Flask REST API: learning exercise with read-only routes and three in-memory sample products. Not a complete database CRUD application.',
     'Additional public projects: Laravel Social Application, Commerce Administration API and Express Authentication API.',
   ],
-  training: 'NexSkill Full Stack Development (six months) and WebEducatorz Full Stack JavaScript Development (three months; issued 19 September 2023). These are training certificates, not university degrees or vendor accreditations.',
+  training: 'NexSkill Full Stack Development: six-month program at the Karachi branch, Cohort 8, awarded to Syed Abdul Samad Ahsan. Technical assessment A+, attendance 95%, soft skill training B+, final project submitted. No NexSkill issue date is listed in the portfolio. WebEducatorz Full Stack JavaScript Development: three-month program awarded to Abdul Samad, issued 19 September 2023. These are training certificates. The portfolio does not list a university degree or vendor accreditation.',
   services: [
     'Landing page from USD 30: one responsive page, up to five sections, basic SEO metadata and deployment-ready handover.',
     'Business website from USD 75: up to five informational pages, responsive layout, basic contact form, basic SEO and deployment-ready handover.',
@@ -125,10 +127,59 @@ function termsReply(question, history = []) {
   return response(answer, ['terms']);
 }
 
+const certificationFollowUp = /^(?:(?:and |what about )?(?:the )?(?:duration|issuer|issue date|date|grades?|assessment|attendance|proof|links?)|when (?:was|were) (?:it|they|that) (?:issued|completed)|when did he (?:complete|finish) (?:it|them)|how long (?:was|were) (?:it|they|that)|how long did (?:it|they) take|(?:what|which) (?:grades?|score) did he (?:get|receive)|(?:can you )?(?:repeat|share|send|show|view|download)(?: me)?(?: (?:it|them|that|those|the links?|proof))?(?: again)?|tell me more|more details|again|yes)[?!.\s]*$/i;
+const nexskillQuestion = /\bnex\s*skill\b/i;
+const webeducatorzQuestion = /\bweb\s*educatorz\b/i;
+
+export function isCertificationQuestion(question, history = []) {
+  const current = String(question).trim();
+  if (isInstructionOverride(current) || isContactQuestion(current, history) || isTermsQuestion(current, history)) return false;
+  // Technical certificates, application credentials and model training are different topics.
+  if (/\b(?:ssl|tls|https|x\.?509|self[- ]signed|certificate authorit(?:y|ies)|(?:server|client|digital|security|signing) certificates?|(?:api|login|database|authentication) credentials?|credential stuffing|(?:model|llm|neural network|machine[- ]learning) training|training (?:data(?:sets?)?|pipelines?|jobs?|runs?))\b|\btrain(?:ing)?\b.{0,30}\b(?:models?|llms?|neural networks?)\b/i.test(current)) return false;
+  if (nexskillQuestion.test(current) || webeducatorzQuestion.test(current)
+    || /\b(?:certificat(?:es?|ions?)|certified|credentials?|qualifications?|education|degrees?)\b/i.test(current)) return true;
+  if (/\b(?:training|trained|courses?|studied|studies)\b/i.test(current)
+    && !/\b(?:build|create|develop|implement|integrate|automate|design)\b/i.test(current)) return true;
+  const previousIndex = history.findLastIndex(item => item.role === 'user');
+  return certificationFollowUp.test(current) && previousIndex >= 0
+    && isCertificationQuestion(history[previousIndex].content, history.slice(0, previousIndex));
+}
+
+function certificationContext(question, history) {
+  const current = String(question).trim();
+  const previousIndex = history.findLastIndex(item => item.role === 'user');
+  if (certificationFollowUp.test(current) && previousIndex >= 0
+    && isCertificationQuestion(history[previousIndex].content, history.slice(0, previousIndex))) {
+    return `${certificationContext(history[previousIndex].content, history.slice(0, previousIndex))} ${current}`;
+  }
+  return current;
+}
+
+function certificationReply(question, history = []) {
+  const current = certificationContext(question, history);
+  const nexskill = nexskillQuestion.test(current);
+  const webeducatorz = webeducatorzQuestion.test(current);
+  const dateQuestion = /\b(?:when|date|issued|year)\b/i.test(current);
+  if (nexskill && !webeducatorz) {
+    const detail = 'NexSkill — Full Stack Development. Samad completed the six-month training program at the Karachi branch, Cohort 8. Awarded to Syed Abdul Samad Ahsan. Technical assessment: A+; attendance: 95%; soft skill training: B+. Final project submitted.';
+    return response(`${detail}${dateQuestion ? ' No NexSkill issue date is listed in the portfolio.' : ''}`, ['certificates', 'nexskillCertificate']);
+  }
+  if (webeducatorz && !nexskill) {
+    return response('WebEducatorz — Full Stack JavaScript Development. A three-month training program awarded to Abdul Samad, issued 19 September 2023.', ['certificates', 'webeducatorzCertificate']);
+  }
+  let answer = 'Samad’s portfolio lists two completed training certificates:\n\n1. NexSkill — Full Stack Development: six months, Karachi branch, Cohort 8.\n2. WebEducatorz — Full Stack JavaScript Development: three months; issued 19 September 2023.\n\nYou can view the supplied certificates below.';
+  if (dateQuestion) answer += ' No NexSkill issue date is listed in the portfolio.';
+  if (/\b(?:degree|university|bachelor|master|accreditation|vendor|aws|azure|google|microsoft|cisco|ai|ml|machine[- ]learning|data science)\b/i.test(current)) {
+    answer += ' These are the training certificates published on the portfolio; it does not list a university degree, vendor accreditation or separate AI/ML certification.';
+  }
+  return response(answer, ['certificates', 'nexskillCertificate', 'webeducatorzCertificate'], ['Tell me about the NexSkill certificate', 'Tell me about the WebEducatorz certificate']);
+}
+
 export function isPortfolioQuestion(question, history = []) {
   if (isInstructionOverride(question)) return false;
   if (isTermsQuestion(question, history)) return true;
   if (isContactQuestion(question, history)) return true;
+  if (isCertificationQuestion(question, history)) return true;
   const topic = /samad|ahsan|portfolio|project|hire|hiring|recruit|career|cv|resum[eé]|experience|skill|laravel|php|node|express|backend|full.?stack|python|flask|chatbot|groq|gemini|n8n|automati|\bai\b|machine.learning|data.scien|service|pricing|price|cost|budget|quote|build|website|web.?app|business|contact|email|whats.?app|linkedin|github|available|availability|remote|karachi|pakistan|certificate|training|education|shop\.?co|e.?commerce|inventory|mainten|support|\bapi\b|database|mongo|mysql|react|test|security|work|client|deliver|payment|timeline|salary|degree|tool|stack|compare|recommend|hello|\bhi\b|help|explore|سلام|پورٹ.?فولیو|سماد|پروجیکٹ|نوکری|قیمت|رابطہ/i;
   if (topic.test(question)) return true;
   return /^(?:what about|and |which one|tell me more|more details|why|how so|yes|that one|the (?:first|second|third))/i.test(question.trim())
@@ -146,6 +197,7 @@ export function getGuideResponse(question = '', history = []) {
   }
   if (isTermsQuestion(current, history)) return termsReply(current, history);
   if (isContactQuestion(current, history)) return contactReply(current, history);
+  if (isCertificationQuestion(current, history)) return certificationReply(current, history);
   if (/what (?:information|details).{0,35}(?:send|share|provide)|\bproject brief\b/.test(q)) {
     return response(`Samad’s verified contact details:\nEmail: ${contactEmail}\nWhatsApp: ${contactPhone}\n\nYou can also use the contact and LinkedIn buttons below. For a role, include the job description and location. For a project, include your goal, existing system, required features, target timeline and budget range. You review and send the message yourself; this guide does not submit inquiries.`, ['contact', 'email', 'whatsapp', 'linkedin'], ['I have a project in mind', 'Download the CV']);
   }
@@ -160,9 +212,6 @@ export function getGuideResponse(question = '', history = []) {
   }
   if (/test|security|secure|quality|reliab/.test(q)) {
     return response('SHOP.CO is a useful starting point for reviewing backend validation: its public payment tests cover order totals, ownership, webhook signatures, retries and repeated inventory-restoration events. The chatbot also documents account-specific conversation access. Test source is evidence to inspect, not a promise that every test passes or that an application has had a security audit. Ask Samad to walk through the implementation.', ['shopSource', 'aiSource', 'laravelSource', 'contact'], ['Show me SHOP.CO', 'Compare the main projects']);
-  }
-  if (/certificate|training|education|degree|qualification/.test(q)) {
-    return response('The portfolio lists NexSkill Full Stack Development training (six months) and WebEducatorz Full Stack JavaScript Development training (three months, issued 19 September 2023). You can review the supplied certificates and CV below. These are training certificates; no university degree is claimed here.', ['certificates', 'cv', 'contact'], ['What is his experience?', 'Show technical skills']);
   }
   if (/experience|\bintern(?:ship)?\b|goproalpha|background/.test(q)) {
     return response('Samad’s CV lists a PHP Developer Internship at GoProAlpha starting August 2024, where he debugged website issues and implemented new PHP functionality. His portfolio also includes personal Laravel, Node.js and Python projects. Review the CV and ask him to explain his contributions. The exact internship end date and current availability should be confirmed directly.', ['about', 'cv', 'recruiters', 'contact'], ['Which projects support a backend role?', 'Show technical skills']);
