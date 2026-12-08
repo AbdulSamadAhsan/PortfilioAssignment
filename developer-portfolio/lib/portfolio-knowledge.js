@@ -14,6 +14,7 @@ export const PORTFOLIO_LINKS = Object.freeze({
   about: { label: 'Experience & background', href: '#about' },
   certificates: { label: 'Training certificates', href: '#certifications' },
   pricing: { label: 'Services & starting prices', href: '#pricing' },
+  terms: { label: 'Read Terms & Conditions', href: '#terms' },
   contact: { label: 'Contact Samad', href: '#contact' },
   cv: { label: 'Download CV', href: '/Abdul_Samad_Ahsan_CV.pdf' },
   github: { label: 'GitHub profile', href: 'https://github.com/AbdulSamadAhsan' },
@@ -84,8 +85,49 @@ export function isContactQuestion(question, history = []) {
     && isContactQuestion(history[previousIndex].content, history.slice(0, previousIndex));
 }
 
+function contactReply(question, history = []) {
+  // Service names describe a project, not an additional requested contact field.
+  const current = String(question).replace(/\b(?:whats?[- ]?app\s+(?:chat)?bots?|e[- ]?mail\s+notifications?|contact\s+forms?)\b/gi, '');
+  const fields = [];
+  if (/\be[- ]?mail\b/i.test(current)) fields.push(['Email', contactEmail]);
+  if (/\b(?:whats?[- ]?app|phone|telephone|mobile|number)\b|\b(?:call|text)\s+(?:you|him|samad)\b/i.test(current)) fields.push(['WhatsApp', contactPhone]);
+  if (/\blinked[- ]?in\b/i.test(current)) fields.push(['LinkedIn', PORTFOLIO_LINKS.linkedin.href]);
+  if (fields.length === 1) return response(fields[0][1], []);
+  if (fields.length > 1) return response(fields.map(([label, value]) => `${label}: ${value}`).join('\n'), []);
+  if (/^(?:tell me more|more details|(?:can you )?(?:repeat|share|send)(?: (?:it|that))?(?: again)?|again|yes)[?!.\s]*$/i.test(current.trim())) {
+    const previousIndex = history.findLastIndex(item => item.role === 'user');
+    if (previousIndex >= 0) return contactReply(history[previousIndex].content, history.slice(0, previousIndex));
+  }
+  return response(`Email: ${contactEmail}\nWhatsApp: ${contactPhone}`, ['contact', 'email', 'whatsapp', 'linkedin']);
+}
+
+export function isTermsQuestion(question, history = []) {
+  const current = String(question).trim();
+  if (isInstructionOverride(current)) return false;
+  if (/\bterms?\s*(?:and|&)\s*conditions?\b|\b(?:your|website|service|project|payment|collaboration)\s+(?:terms?|conditions?)\b|\b(?:refunds?|cancell?ation|revisions?|intellectual property|ownership of (?:the )?(?:code|deliverables)|payment (?:methods?|milestones?|arrangements?)|deposit (?:policy|requirements?))\b|\bsupport\s+(?:policy|terms|period)\b|^(?:terms?|conditions?)[?!.\s]*$/i.test(current)) return true;
+  if (!/^(?:tell me more|more details|(?:can you )?(?:repeat|share|send)(?: (?:it|that))?(?: again)?|again|yes)[?!.\s]*$/i.test(current)) return false;
+  const previousIndex = history.findLastIndex(item => item.role === 'user');
+  return previousIndex >= 0 && isTermsQuestion(history[previousIndex].content, history.slice(0, previousIndex));
+}
+
+function termsReply(question, history = []) {
+  const current = String(question);
+  if (/^(?:tell me more|more details|(?:can you )?(?:repeat|share|send)(?: (?:it|that))?(?: again)?|again|yes)[?!.\s]*$/i.test(current.trim())) {
+    const previousIndex = history.findLastIndex(item => item.role === 'user');
+    if (previousIndex >= 0) return termsReply(history[previousIndex].content, history.slice(0, previousIndex));
+  }
+  let answer = 'Project scope, deliverables, milestones and acceptance criteria are agreed in writing before work begins. Published prices are starting estimates; deployment, hosting, domains, API usage, subscriptions, third-party fees and taxes are extra unless included in the written agreement. Payment methods, deposits, refund/cancellation arrangements, deadlines, revisions, ownership and support are defined in each project agreement. An inquiry does not create a binding service agreement. The website promises no automatic refund or ongoing support period. Review the full published terms below.';
+  if (/refund|cancell?ation/i.test(current)) answer = 'Refund and cancellation arrangements are specified in the separate project agreement. The portfolio does not promise an automatic refund policy. Agree these arrangements in writing before work begins.';
+  else if (/revision/i.test(current)) answer = 'Delivery dates and revision allowances are agreed separately for each project. Requirement changes, delayed approvals or unavailable third-party services may affect the schedule. Any revised timeline or cost should be communicated and agreed.';
+  else if (/payment|deposit/i.test(current)) answer = 'Fees, currency, payment method, any deposit, payment milestones and refund/cancellation arrangements are specified in a separate project agreement. Published starting prices require a written quote. Deployment, hosting, domains, API usage, subscriptions, third-party fees and applicable taxes are extra unless explicitly included. Additional work outside the agreed scope requires prior approval.';
+  else if (/intellectual property|ownership/i.test(current)) answer = 'Ownership of client deliverables, existing code, reusable components and licensing rights is defined in the project agreement. Third-party and open-source components remain subject to their applicable licenses. The website grants no additional rights beyond those licenses or explicit written permission.';
+  else if (/support/i.test(current)) answer = 'Post-delivery support, maintenance and changes are subject to the separate project agreement. The website does not promise an ongoing support period; agree the scope and duration in writing.';
+  return response(answer, ['terms']);
+}
+
 export function isPortfolioQuestion(question, history = []) {
   if (isInstructionOverride(question)) return false;
+  if (isTermsQuestion(question, history)) return true;
   if (isContactQuestion(question, history)) return true;
   const topic = /samad|ahsan|portfolio|project|hire|hiring|recruit|career|cv|resum[eé]|experience|skill|laravel|php|node|express|backend|full.?stack|python|flask|chatbot|groq|gemini|n8n|automati|\bai\b|machine.learning|data.scien|service|pricing|price|cost|budget|quote|build|website|web.?app|business|contact|email|whats.?app|linkedin|github|available|availability|remote|karachi|pakistan|certificate|training|education|shop\.?co|e.?commerce|inventory|mainten|support|\bapi\b|database|mongo|mysql|react|test|security|work|client|deliver|payment|timeline|salary|degree|tool|stack|compare|recommend|hello|\bhi\b|help|explore|سلام|پورٹ.?فولیو|سماد|پروجیکٹ|نوکری|قیمت|رابطہ/i;
   if (topic.test(question)) return true;
@@ -102,7 +144,9 @@ export function getGuideResponse(question = '', history = []) {
   if (isInstructionOverride(current) || !isPortfolioQuestion(current, history)) {
     return response('I can help you explore Samad’s public projects, skills, services and contact options. What would you like to know about his work?', ['projects', 'recruiters', 'clients'], ['Show me the strongest projects', 'I am hiring a backend developer', 'I have a project in mind']);
   }
-  if (isContactQuestion(current, history) || /what (?:information|details).{0,35}(?:send|share|provide)|\bproject brief\b/.test(q)) {
+  if (isTermsQuestion(current, history)) return termsReply(current, history);
+  if (isContactQuestion(current, history)) return contactReply(current, history);
+  if (/what (?:information|details).{0,35}(?:send|share|provide)|\bproject brief\b/.test(q)) {
     return response(`Samad’s verified contact details:\nEmail: ${contactEmail}\nWhatsApp: ${contactPhone}\n\nYou can also use the contact and LinkedIn buttons below. For a role, include the job description and location. For a project, include your goal, existing system, required features, target timeline and budget range. You review and send the message yourself; this guide does not submit inquiries.`, ['contact', 'email', 'whatsapp', 'linkedin'], ['I have a project in mind', 'Download the CV']);
   }
   if (/\bcv\b|resum[eé]/.test(q)) {
