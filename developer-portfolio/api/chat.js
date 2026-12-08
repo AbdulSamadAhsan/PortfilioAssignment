@@ -7,6 +7,7 @@ import {
   getGuideResponse,
   isContactQuestion,
   isTermsQuestion,
+  isCertificationQuestion,
   isPortfolioQuestion,
   isInstructionOverride,
 } from '../lib/portfolio-knowledge.js';
@@ -226,8 +227,8 @@ export function createChatHandlers({
     const { question, history } = input;
     const guide = getGuideResponse(question, history);
 
-    // Published contact details and terms never depend on the provider or its rate limit.
-    if (isContactQuestion(question, history) || isTermsQuestion(question, history)) return json(guide);
+    // Published contacts, terms and certificates never depend on the provider or its rate limit.
+    if (isContactQuestion(question, history) || isTermsQuestion(question, history) || isCertificationQuestion(question, history)) return json(guide);
 
     // These paths make no provider call, even when an API key exists.
     if (!configured(env) || isInstructionOverride(question) || !isPortfolioQuestion(question, history)) {
