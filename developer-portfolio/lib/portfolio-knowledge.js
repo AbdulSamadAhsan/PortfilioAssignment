@@ -10,6 +10,8 @@ export const PORTFOLIO_LINKS = Object.freeze({
   laravel: { label: 'Laravel case study', href: '#case-laravel' },
   shop: { label: 'SHOP.CO case study', href: '#case-shop' },
   ai: { label: 'AI chatbot case study', href: '#case-ai' },
+  roam: { label: 'Roam project', href: '#project-roam' },
+  roamDemo: { label: 'Try Roam', href: 'https://roam-city-rides.vercel.app/' },
   skills: { label: 'Technical skills', href: '#skills' },
   about: { label: 'Experience & background', href: '#about' },
   certificates: { label: 'Training certificates', href: '#certifications' },
@@ -37,6 +39,11 @@ export function isAllowedPortfolioLink(href) {
   return typeof href === 'string' && allowedHrefs.has(href);
 }
 
+const roamOverview = 'Roam is Samad’s ride-hailing app for a private fleet. Riders compare fares and request a ride. Once a driver accepts, they can coordinate pickup through chat or a WebRTC voice call.';
+const roamDemo = 'You can preview fares by entering a pickup and destination and selecting See prices without confirming a ride. Only fleet members have driver access.';
+const roamStack = 'Samad built Roam with React and TypeScript. Its Node.js API runs on Vercel Functions and stores trip records in private Vercel Blob storage. Conditional writes prevent two drivers from accepting the same request.';
+const roamWallet = 'Roam lets drivers credit cash change to the rider’s wallet. If the balance covers the fare, the rider can choose wallet or direct payment. A smaller balance applies automatically and the rider pays the rest in cash. Roam reserves credit at booking, deducts it at completion and releases it on cancellation or expiry.';
+
 export const PORTFOLIO_FACTS = Object.freeze({
   name: 'Syed Abdul Samad Ahsan',
   location: 'Karachi, Pakistan',
@@ -48,6 +55,7 @@ export const PORTFOLIO_FACTS = Object.freeze({
     'Laravel Business & E-commerce Platform: personal PHP/Laravel 12/Livewire/Blade project with products, orders, inventory, sales reports, employee workflows, PDFs and spreadsheet exports. A demonstration project; no verified client outcomes or production reliability measurements. The inspected test examples do not validate business workflows.',
     'SHOP.CO API: personal Node.js/Express/MongoDB/Mongoose backend with catalog, authentication, carts, orders, coupons, reviews and Stripe payment integration. Public test sources exercise payment totals, ownership, webhook signatures, retries and inventory restoration. Source presence is not proof of passing tests or live payment reliability. A public product API demo is linked.',
     'Multi-model AI chatbot: personal Python/Flask application integrating Groq and Gemini with selectable response modes and MongoDB conversation storage. Supports account-specific access and fallback to the Groq draft if Gemini cleanup fails. Combined mode adds latency and uses both providers. Local deployment; production hosting configuration is additional work. No verified RAG, model training, paid client delivery, usage savings or performance benchmarks.',
+    `${roamOverview} ${roamStack} ${roamWallet} ${roamDemo} Both roles have trip histories, receipts and ratings. The portfolio links to the live app. No public source repository is listed for Roam.`,
     'Flask REST API: learning exercise with read-only routes and three in-memory sample products. Not a complete database CRUD application.',
     'Additional public projects: Laravel Social Application, Commerce Administration API and Express Authentication API.',
   ],
@@ -103,9 +111,33 @@ function contactReply(question, history = []) {
   return response(`Email: ${contactEmail}\nWhatsApp: ${contactPhone}`, ['contact', 'email', 'whatsapp', 'linkedin']);
 }
 
+function isRoamQuestion(question, history = []) {
+  const topic = /\b(?:roam|ride[- ]?(?:hailing|booking)|wallets?|webrtc)\b/i;
+  if (topic.test(question)) return true;
+  const previous = history.findLast(item => item.role === 'user');
+  return previous && topic.test(previous.content)
+    && /^(?:tell me more|more details|how (?:do payments|does it) work|how (?:can|do) i (?:try it|pay)|(?:what about |and )?(?:the )?(?:stack|payments?|cancell?ations?|demo|source code))[?!.'’\s]*$/i.test(question.trim());
+}
+
+function roamReply(question) {
+  const links = ['roam', 'roamDemo'];
+  if (/\b(?:wallets?|payments?|pay|cash|change|cancel\w*|refunds?)\b/i.test(question)) {
+    return response(roamWallet, links, ['How can I try Roam?', 'What stack does Roam use?']);
+  }
+  if (/\b(?:stack|technolog\w*|typescript|backend|database|storage|node|built|architecture)\b/i.test(question)) {
+    return response(roamStack, links, ['How does the Roam wallet work?']);
+  }
+  if (/\b(?:github|source|repository|repo)\b/i.test(question)) {
+    return response(`The portfolio links to Roam’s live app. It doesn’t list a public repository for Roam. ${roamDemo}`, links);
+  }
+  return response(`${roamOverview} ${roamDemo}`, links, ['What stack does Roam use?', 'How does the Roam wallet work?']);
+}
+
 export function isTermsQuestion(question, history = []) {
   const current = String(question).trim();
   if (isInstructionOverride(current)) return false;
+  // Trip cancellation and wallet payments are separate from Samad’s service terms.
+  if (isRoamQuestion(current, history) && !/\b(?:terms?|conditions?)\b/i.test(current)) return false;
   if (/\bterms?\s*(?:and|&)\s*conditions?\b|\b(?:your|website|service|project|payment|collaboration)\s+(?:terms?|conditions?)\b|\b(?:refunds?|cancell?ation|revisions?|intellectual property|ownership of (?:the )?(?:code|deliverables)|payment (?:methods?|milestones?|arrangements?)|deposit (?:policy|requirements?))\b|\bsupport\s+(?:policy|terms|period)\b|^(?:terms?|conditions?)[?!.\s]*$/i.test(current)) return true;
   if (!/^(?:tell me more|more details|(?:can you )?(?:repeat|share|send)(?: (?:it|that))?(?: again)?|again|yes)[?!.\s]*$/i.test(current)) return false;
   const previousIndex = history.findLastIndex(item => item.role === 'user');
@@ -177,6 +209,7 @@ function certificationReply(question, history = []) {
 
 export function isPortfolioQuestion(question, history = []) {
   if (isInstructionOverride(question)) return false;
+  if (isRoamQuestion(question, history)) return true;
   if (isTermsQuestion(question, history)) return true;
   if (isContactQuestion(question, history)) return true;
   if (isCertificationQuestion(question, history)) return true;
@@ -198,6 +231,7 @@ export function getGuideResponse(question = '', history = []) {
   if (isTermsQuestion(current, history)) return termsReply(current, history);
   if (isContactQuestion(current, history)) return contactReply(current, history);
   if (isCertificationQuestion(current, history)) return certificationReply(current, history);
+  if (isRoamQuestion(current, history)) return roamReply(current);
   if (/what (?:information|details).{0,35}(?:send|share|provide)|\bproject brief\b/.test(q)) {
     return response(`Samad’s verified contact details:\nEmail: ${contactEmail}\nWhatsApp: ${contactPhone}\n\nYou can also use the contact and LinkedIn buttons below. For a role, include the job description and location. For a project, include your goal, existing system, required features, target timeline and budget range. You review and send the message yourself; this guide does not submit inquiries.`, ['contact', 'email', 'whatsapp', 'linkedin'], ['I have a project in mind', 'Download the CV']);
   }
@@ -217,7 +251,7 @@ export function getGuideResponse(question = '', history = []) {
     return response('Samad’s CV lists a PHP Developer Internship at GoProAlpha starting August 2024, where he debugged website issues and implemented new PHP functionality. His portfolio also includes personal Laravel, Node.js and Python projects. Review the CV and ask him to explain his contributions. The exact internship end date and current availability should be confirmed directly.', ['about', 'cv', 'recruiters', 'contact'], ['Which projects support a backend role?', 'Show technical skills']);
   }
   if (/compare|strongest|best project|main project|relevant project|which project|recommend.*project/.test(q)) {
-    return response('Start with three complementary projects: Laravel Business & E-commerce for inventory, reporting and business modules; SHOP.CO API for Node.js commerce workflows and payment test sources; and the multi-model chatbot for Python, model APIs and saved conversations. These are personal projects. The small Flask REST endpoint is a separate learning exercise.', ['laravel', 'shop', 'ai'], ['Show the Laravel project', 'Show me SHOP.CO', 'Tell me about the AI chatbot']);
+    return response('Explore the Laravel business platform for inventory and reporting, SHOP.CO for Node.js commerce workflows, or the Python chatbot for model integrations. To try a React and TypeScript interface, open Roam and compare ride fares without booking. The Flask REST endpoint is a separate learning exercise.', ['laravel', 'shop', 'ai', 'roam', 'roamDemo'], ['Show the Laravel project', 'Show me SHOP.CO', 'Tell me about Roam']);
   }
   if (/hire|hiring|recruit|job|role|career|available|availability|remote|نوکری/.test(q)) {
     return response('For junior backend or full-stack hiring, review Samad’s Laravel business application and SHOP.CO Node.js API first. His Python chatbot adds evidence of AI API integration. He is based in Karachi and open to local and remote opportunities; confirm current availability with him. The recruiter section, CV and source code provide a good starting point.', ['recruiters', 'cv', 'laravel', 'shop', 'contact'], ['What is his experience?', 'Compare the main projects']);
