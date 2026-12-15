@@ -15,11 +15,14 @@ test('Classwell guide describes the unfinished demo, its four roles and the tech
     assert.equal(body.mode, 'guide');
     assert.match(body.answer, /Classwell.*under development/i);
     assert.match(body.answer, /administrators.*teachers.*students.*parents/i);
+    assert.match(body.answer, /login is required for all four roles/i);
+    assert.doesNotMatch(body.answer, /from the account menu/i);
     assert.match(body.answer, /fictional information only/i);
     assert.deepEqual(body.links, [PORTFOLIO_LINKS.classwell, PORTFOLIO_LINKS.classwellDemo]);
     assert.ok(body.links.every(link => isAllowedPortfolioLink(link.href)));
   }
   const history = [{ role: 'user', content: 'Classwell' }];
+  assert.match(getGuideResponse('Is login required?', history).answer, /login is required for all four roles/i);
   const stack = getGuideResponse('What about the stack?', history);
   assert.match(stack.answer, /React and TypeScript.*Node\.js.*SQLite.*Vercel Blob/);
   assert.match(stack.answer, /under development.*fictional information only/i);
@@ -33,6 +36,8 @@ test('Selected work and the Classwell guide link to the same demo and show its s
   const card = html.match(/<article[^>]*id="project-classwell"[^>]*>[\s\S]*?<\/article>/)?.[0];
   assert.ok(card);
   assert.match(card, />Under development</);
+  assert.match(card, /login is required for all four roles.*administrator.*teacher.*student.*parent/i);
+  assert.match(card, /Sign in to Classwell/);
   assert.match(card, /classwell-dashboard\.jpg/);
   assert.equal(PORTFOLIO_LINKS.classwell.href, '#project-classwell');
   assert.equal(PORTFOLIO_LINKS.classwellDemo.href, 'https://classwell-school-manager.vercel.app/');

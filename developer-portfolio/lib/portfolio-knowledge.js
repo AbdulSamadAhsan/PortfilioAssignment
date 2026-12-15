@@ -13,7 +13,7 @@ export const PORTFOLIO_LINKS = Object.freeze({
   roam: { label: 'Roam project', href: '#project-roam' },
   roamDemo: { label: 'Try Roam', href: 'https://roam-city-rides.vercel.app/' },
   classwell: { label: 'Classwell project', href: '#project-classwell' },
-  classwellDemo: { label: 'Try Classwell', href: 'https://classwell-school-manager.vercel.app/' },
+  classwellDemo: { label: 'Sign in to Classwell', href: 'https://classwell-school-manager.vercel.app/' },
   skills: { label: 'Technical skills', href: '#skills' },
   about: { label: 'Experience & background', href: '#about' },
   certificates: { label: 'Training certificates', href: '#certifications' },
@@ -48,8 +48,8 @@ const roamWallet = 'Roam lets drivers credit cash change to the rider’s wallet
 
 const classwellStatus = 'Classwell is Samad’s school management app, currently under development.';
 const classwellOverview = 'Administrators can enroll students in classes and assign subjects to classes and teachers. Teachers see their subjects, students see their own class and parents see their children’s classes and subjects.';
-const classwellStack = 'Samad uses React and TypeScript for the interface and Node.js with SQLite for the backend. The Vercel demo saves a separate database snapshot for each browser in private Vercel Blob storage.';
-const classwellDemo = 'Try all four roles from the account menu. Use fictional information only in the demo.';
+const classwellStack = 'Samad uses React and TypeScript for the interface and Node.js with SQLite for the backend. The demo stores one shared school database in private Vercel Blob storage. The server checks each user’s permissions.';
+const classwellDemo = 'Login is required for all four roles. Administrators, teachers, students and parents must sign in with their own email address and password. Use fictional information only in the demo.';
 
 export const PORTFOLIO_FACTS = Object.freeze({
   name: 'Syed Abdul Samad Ahsan',
@@ -124,7 +124,7 @@ function isClasswellQuestion(question, history = []) {
   if (topic.test(question)) return true;
   const previous = history.findLast(item => item.role === 'user');
   return previous && topic.test(previous.content)
-    && /^(?:tell me more|more details|how does it work|how (?:can|do) i try it|(?:what about |and )?(?:the )?(?:stack|roles|demo|status))[?!.\s]*$/i.test(question.trim());
+    && /^(?:tell me more|more details|how does it work|how (?:can|do) i (?:try it|sign in|log in)|is login required|do i need to (?:sign in|log in)|(?:what about |and )?(?:the )?(?:stack|roles|demo|status|login))[?!.\s]*$/i.test(question.trim());
 }
 
 function classwellReply(question) {
@@ -274,7 +274,7 @@ export function getGuideResponse(question = '', history = []) {
     return response('Samad’s CV lists a PHP Developer Internship at GoProAlpha starting August 2024, where he debugged website issues and implemented new PHP functionality. His portfolio also includes personal Laravel, Node.js and Python projects. Review the CV and ask him to explain his contributions. The exact internship end date and current availability should be confirmed directly.', ['about', 'cv', 'recruiters', 'contact'], ['Which projects support a backend role?', 'Show technical skills']);
   }
   if (/compare|strongest|best project|main project|relevant project|which project|recommend.*project/.test(q)) {
-    return response('Explore the Laravel business platform for inventory and reporting, SHOP.CO for Node.js commerce workflows, or the Python chatbot for model integrations. To try a React and TypeScript interface, open Roam and compare ride fares without booking. Classwell, a school management app, is under development. Use fictional information only in its demo. The Flask REST endpoint is a separate learning exercise.', ['laravel', 'shop', 'ai', 'roam', 'roamDemo', 'classwell'], ['Show the Laravel project', 'Show me SHOP.CO', 'Tell me about Roam']);
+    return response('Explore the Laravel business platform for inventory and reporting, SHOP.CO for Node.js commerce workflows, or the Python chatbot for model integrations. To try a React and TypeScript interface, open Roam and compare ride fares without booking. Classwell, a school management app, is under development. Login is required for all four roles. Use fictional information only in its demo. The Flask REST endpoint is a separate learning exercise.', ['laravel', 'shop', 'ai', 'roam', 'roamDemo', 'classwell'], ['Show the Laravel project', 'Show me SHOP.CO', 'Tell me about Roam']);
   }
   if (/hire|hiring|recruit|job|role|career|available|availability|remote|نوکری/.test(q)) {
     return response('For junior backend or full-stack hiring, review Samad’s Laravel business application and SHOP.CO Node.js API first. His Python chatbot adds evidence of AI API integration. He is based in Karachi and open to local and remote opportunities; confirm current availability with him. The recruiter section, CV and source code provide a good starting point.', ['recruiters', 'cv', 'laravel', 'shop', 'contact'], ['What is his experience?', 'Compare the main projects']);
