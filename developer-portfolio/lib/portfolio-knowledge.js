@@ -14,6 +14,7 @@ export const PORTFOLIO_LINKS = Object.freeze({
   roamDemo: { label: 'Try Roam', href: 'https://roam-city-rides.vercel.app/' },
   classwell: { label: 'Classwell project', href: '#project-classwell' },
   classwellDemo: { label: 'Sign in to Classwell', href: 'https://classwell-school-manager.vercel.app/' },
+  classwellSource: { label: 'Classwell on GitHub', href: 'https://github.com/AbdulSamadAhsan/SchoolManagement' },
   skills: { label: 'Technical skills', href: '#skills' },
   about: { label: 'Experience & background', href: '#about' },
   certificates: { label: 'Training certificates', href: '#certifications' },
@@ -63,7 +64,7 @@ export const PORTFOLIO_FACTS = Object.freeze({
     'SHOP.CO API: personal Node.js/Express/MongoDB/Mongoose backend with catalog, authentication, carts, orders, coupons, reviews and Stripe payment integration. Public test sources exercise payment totals, ownership, webhook signatures, retries and inventory restoration. Source presence is not proof of passing tests or live payment reliability. A public product API demo is linked.',
     'Multi-model AI chatbot: personal Python/Flask application integrating Groq and Gemini with selectable response modes and MongoDB conversation storage. Supports account-specific access and fallback to the Groq draft if Gemini cleanup fails. Combined mode adds latency and uses both providers. Local deployment; production hosting configuration is additional work. No verified RAG, model training, paid client delivery, usage savings or performance benchmarks.',
     `${roamOverview} ${roamStack} ${roamWallet} ${roamDemo} Both roles have trip histories, receipts and ratings. The portfolio links to the live app. No public source repository is listed for Roam.`,
-    `${classwellStatus} ${classwellOverview} ${classwellStack} ${classwellDemo}`,
+    `${classwellStatus} ${classwellOverview} ${classwellStack} ${classwellDemo} The public source code is on GitHub at ${PORTFOLIO_LINKS.classwellSource.href}`,
     'Flask REST API: learning exercise with read-only routes and three in-memory sample products. Not a complete database CRUD application.',
     'Additional public projects: Laravel Social Application, Commerce Administration API and Express Authentication API.',
   ],
@@ -120,17 +121,21 @@ function contactReply(question, history = []) {
 }
 
 function isClasswellQuestion(question, history = []) {
-  const topic = /\b(?:class[- ]?well|school[- ]manage(?:ment|r))\b/i;
+  const topic = /\b(?:class[- ]?well|school[- ]?manage(?:ment|r))\b/i;
   if (topic.test(question)) return true;
   const previous = history.findLast(item => item.role === 'user');
   return previous && topic.test(previous.content)
-    && /^(?:tell me more|more details|how does it work|how (?:can|do) i (?:try it|sign in|log in)|is login required|do i need to (?:sign in|log in)|(?:what about |and )?(?:the )?(?:stack|roles|demo|status|login))[?!.\s]*$/i.test(question.trim());
+    && /^(?:tell me more|more details|how does it work|how (?:can|do) i (?:try it|sign in|log in)|is login required|do i need to (?:sign in|log in)|(?:what about |and )?(?:the )?(?:stack|roles|demo|status|login|github(?: link)?|source(?: code)?|repo(?:sitory)?))[?!.\s]*$/i.test(question.trim());
 }
 
 function classwellReply(question) {
+  if (/\b(?:github|source|repo(?:sitory)?)\b/i.test(question)) {
+    return response(`${classwellStatus} You can browse the source code on GitHub. ${classwellDemo}`,
+      ['classwellSource', 'classwell', 'classwellDemo']);
+  }
   const technical = /\b(?:stack|technolog\w*|typescript|react|backend|database|storage|sqlite|node|architecture)\b/i.test(question);
   return response(`${classwellStatus} ${technical ? classwellStack : classwellOverview} ${classwellDemo}`,
-    ['classwell', 'classwellDemo'], [technical ? 'How does Classwell work?' : 'What stack does Classwell use?']);
+    ['classwell', 'classwellDemo', 'classwellSource'], [technical ? 'How does Classwell work?' : 'What stack does Classwell use?']);
 }
 
 function isRoamQuestion(question, history = []) {
