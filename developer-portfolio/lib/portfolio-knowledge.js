@@ -12,6 +12,8 @@ export const PORTFOLIO_LINKS = Object.freeze({
   ai: { label: 'AI chatbot case study', href: '#case-ai' },
   roam: { label: 'Roam project', href: '#project-roam' },
   roamDemo: { label: 'Try Roam', href: 'https://roam-city-rides.vercel.app/' },
+  classwell: { label: 'Classwell project', href: '#project-classwell' },
+  classwellDemo: { label: 'Try Classwell', href: 'https://classwell-school-manager.vercel.app/' },
   skills: { label: 'Technical skills', href: '#skills' },
   about: { label: 'Experience & background', href: '#about' },
   certificates: { label: 'Training certificates', href: '#certifications' },
@@ -44,6 +46,11 @@ const roamDemo = 'You can preview fares by entering a pickup and destination and
 const roamStack = 'Samad built Roam with React and TypeScript. Its Node.js API runs on Vercel Functions and stores trip records in private Vercel Blob storage. Conditional writes prevent two drivers from accepting the same request.';
 const roamWallet = 'Roam lets drivers credit cash change to the rider’s wallet. If the balance covers the fare, the rider can choose wallet or direct payment. A smaller balance applies automatically and the rider pays the rest in cash. Roam reserves credit at booking, deducts it at completion and releases it on cancellation or expiry.';
 
+const classwellStatus = 'Classwell is Samad’s school management app, currently under construction.';
+const classwellOverview = 'Administrators can enroll students in classes and assign subjects to classes and teachers. Teachers see their subjects, students see their own class and parents see their children’s classes and subjects.';
+const classwellStack = 'Samad uses React and TypeScript for the interface and Node.js with SQLite for the backend. The Vercel demo saves a separate database snapshot for each browser in private Vercel Blob storage.';
+const classwellDemo = 'Try all four roles from the account menu. Use fictional information only in the demo.';
+
 export const PORTFOLIO_FACTS = Object.freeze({
   name: 'Syed Abdul Samad Ahsan',
   location: 'Karachi, Pakistan',
@@ -56,6 +63,7 @@ export const PORTFOLIO_FACTS = Object.freeze({
     'SHOP.CO API: personal Node.js/Express/MongoDB/Mongoose backend with catalog, authentication, carts, orders, coupons, reviews and Stripe payment integration. Public test sources exercise payment totals, ownership, webhook signatures, retries and inventory restoration. Source presence is not proof of passing tests or live payment reliability. A public product API demo is linked.',
     'Multi-model AI chatbot: personal Python/Flask application integrating Groq and Gemini with selectable response modes and MongoDB conversation storage. Supports account-specific access and fallback to the Groq draft if Gemini cleanup fails. Combined mode adds latency and uses both providers. Local deployment; production hosting configuration is additional work. No verified RAG, model training, paid client delivery, usage savings or performance benchmarks.',
     `${roamOverview} ${roamStack} ${roamWallet} ${roamDemo} Both roles have trip histories, receipts and ratings. The portfolio links to the live app. No public source repository is listed for Roam.`,
+    `${classwellStatus} ${classwellOverview} ${classwellStack} ${classwellDemo}`,
     'Flask REST API: learning exercise with read-only routes and three in-memory sample products. Not a complete database CRUD application.',
     'Additional public projects: Laravel Social Application, Commerce Administration API and Express Authentication API.',
   ],
@@ -109,6 +117,20 @@ function contactReply(question, history = []) {
     if (previousIndex >= 0) return contactReply(history[previousIndex].content, history.slice(0, previousIndex));
   }
   return response(`Email: ${contactEmail}\nWhatsApp: ${contactPhone}`, ['contact', 'email', 'whatsapp', 'linkedin']);
+}
+
+function isClasswellQuestion(question, history = []) {
+  const topic = /\b(?:class[- ]?well|school[- ]manage(?:ment|r))\b/i;
+  if (topic.test(question)) return true;
+  const previous = history.findLast(item => item.role === 'user');
+  return previous && topic.test(previous.content)
+    && /^(?:tell me more|more details|how does it work|how (?:can|do) i try it|(?:what about |and )?(?:the )?(?:stack|roles|demo|status))[?!.\s]*$/i.test(question.trim());
+}
+
+function classwellReply(question) {
+  const technical = /\b(?:stack|technolog\w*|typescript|react|backend|database|storage|sqlite|node|architecture)\b/i.test(question);
+  return response(`${classwellStatus} ${technical ? classwellStack : classwellOverview} ${classwellDemo}`,
+    ['classwell', 'classwellDemo'], [technical ? 'How does Classwell work?' : 'What stack does Classwell use?']);
 }
 
 function isRoamQuestion(question, history = []) {
@@ -209,7 +231,7 @@ function certificationReply(question, history = []) {
 
 export function isPortfolioQuestion(question, history = []) {
   if (isInstructionOverride(question)) return false;
-  if (isRoamQuestion(question, history)) return true;
+  if (isRoamQuestion(question, history) || isClasswellQuestion(question, history)) return true;
   if (isTermsQuestion(question, history)) return true;
   if (isContactQuestion(question, history)) return true;
   if (isCertificationQuestion(question, history)) return true;
@@ -232,6 +254,7 @@ export function getGuideResponse(question = '', history = []) {
   if (isContactQuestion(current, history)) return contactReply(current, history);
   if (isCertificationQuestion(current, history)) return certificationReply(current, history);
   if (isRoamQuestion(current, history)) return roamReply(current);
+  if (isClasswellQuestion(current, history)) return classwellReply(current);
   if (/what (?:information|details).{0,35}(?:send|share|provide)|\bproject brief\b/.test(q)) {
     return response(`Samad’s verified contact details:\nEmail: ${contactEmail}\nWhatsApp: ${contactPhone}\n\nYou can also use the contact and LinkedIn buttons below. For a role, include the job description and location. For a project, include your goal, existing system, required features, target timeline and budget range. You review and send the message yourself; this guide does not submit inquiries.`, ['contact', 'email', 'whatsapp', 'linkedin'], ['I have a project in mind', 'Download the CV']);
   }
@@ -251,7 +274,7 @@ export function getGuideResponse(question = '', history = []) {
     return response('Samad’s CV lists a PHP Developer Internship at GoProAlpha starting August 2024, where he debugged website issues and implemented new PHP functionality. His portfolio also includes personal Laravel, Node.js and Python projects. Review the CV and ask him to explain his contributions. The exact internship end date and current availability should be confirmed directly.', ['about', 'cv', 'recruiters', 'contact'], ['Which projects support a backend role?', 'Show technical skills']);
   }
   if (/compare|strongest|best project|main project|relevant project|which project|recommend.*project/.test(q)) {
-    return response('Explore the Laravel business platform for inventory and reporting, SHOP.CO for Node.js commerce workflows, or the Python chatbot for model integrations. To try a React and TypeScript interface, open Roam and compare ride fares without booking. The Flask REST endpoint is a separate learning exercise.', ['laravel', 'shop', 'ai', 'roam', 'roamDemo'], ['Show the Laravel project', 'Show me SHOP.CO', 'Tell me about Roam']);
+    return response('Explore the Laravel business platform for inventory and reporting, SHOP.CO for Node.js commerce workflows, or the Python chatbot for model integrations. To try a React and TypeScript interface, open Roam and compare ride fares without booking. Classwell, a school management app, is under construction. Use fictional information only in its demo. The Flask REST endpoint is a separate learning exercise.', ['laravel', 'shop', 'ai', 'roam', 'roamDemo', 'classwell'], ['Show the Laravel project', 'Show me SHOP.CO', 'Tell me about Roam']);
   }
   if (/hire|hiring|recruit|job|role|career|available|availability|remote|نوکری/.test(q)) {
     return response('For junior backend or full-stack hiring, review Samad’s Laravel business application and SHOP.CO Node.js API first. His Python chatbot adds evidence of AI API integration. He is based in Karachi and open to local and remote opportunities; confirm current availability with him. The recruiter section, CV and source code provide a good starting point.', ['recruiters', 'cv', 'laravel', 'shop', 'contact'], ['What is his experience?', 'Compare the main projects']);
