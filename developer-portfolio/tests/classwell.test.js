@@ -9,11 +9,12 @@ import {
   PORTFOLIO_FACTS,
 } from '../lib/portfolio-knowledge.js';
 
-test('Classwell guide describes the unfinished demo, its four roles and the technology used', () => {
+test('Classwell guide describes the demo, its four roles and the technology used', () => {
   for (const question of ['Classwell', 'Show the school management system', 'Tell me about the school-management app']) {
     const body = getGuideResponse(question);
     assert.equal(body.mode, 'guide');
-    assert.match(body.answer, /Classwell.*under development/i);
+    assert.match(body.answer, /Classwell.*school management app/i);
+    assert.doesNotMatch(body.answer, /under development/i);
     assert.match(body.answer, /administrators.*teachers.*students.*parents/i);
     assert.match(body.answer, /login is required for all four roles/i);
     assert.doesNotMatch(body.answer, /from the account menu/i);
@@ -25,10 +26,15 @@ test('Classwell guide describes the unfinished demo, its four roles and the tech
   assert.match(getGuideResponse('Is login required?', history).answer, /login is required for all four roles/i);
   const stack = getGuideResponse('What about the stack?', history);
   assert.match(stack.answer, /React and TypeScript.*Node\.js.*SQLite.*Vercel Blob/);
-  assert.match(stack.answer, /under development.*fictional information only/i);
-  assert.ok(getGuideResponse('Compare the main projects').links.some(link => link.href === '#project-classwell'));
+  assert.match(stack.answer, /fictional information only/i);
+  assert.doesNotMatch(stack.answer, /under development/i);
+  const comparison = getGuideResponse('Compare the main projects');
+  assert.ok(comparison.links.some(link => link.href === '#project-classwell'));
+  assert.doesNotMatch(comparison.answer, /Classwell[^.]*under development/i);
   assert.equal(isPortfolioQuestion('Show the school management system'), true);
-  assert.match(JSON.stringify(PORTFOLIO_FACTS), /Classwell.*under development.*SQLite.*fictional information only/i);
+  const facts = PORTFOLIO_FACTS.projects.find(project => project.startsWith('Classwell'));
+  assert.match(facts, /SQLite.*fictional information only/i);
+  assert.doesNotMatch(facts, /under development/i);
 });
 
 test('Classwell source questions and follow-ups lead to the public school repository', () => {
@@ -41,11 +47,11 @@ test('Classwell source questions and follow-ups lead to the public school reposi
   assert.ok(JSON.stringify(PORTFOLIO_FACTS).includes(PORTFOLIO_LINKS.classwellSource.href));
 });
 
-test('Selected work and the Classwell guide share the demo and GitHub links and show the status', async () => {
+test('Selected work and the Classwell guide share the demo and GitHub links without a status badge', async () => {
   const html = await readFile(new URL('../index.html', import.meta.url), 'utf8');
   const card = html.match(/<article[^>]*id="project-classwell"[^>]*>[\s\S]*?<\/article>/)?.[0];
   assert.ok(card);
-  assert.match(card, />Under development</);
+  assert.doesNotMatch(card, /project-status|under development/i);
   assert.match(card, /login is required for all four roles.*administrator.*teacher.*student.*parent/i);
   assert.match(card, /Sign in to Classwell/);
   assert.match(card, /classwell-dashboard\.jpg/);
