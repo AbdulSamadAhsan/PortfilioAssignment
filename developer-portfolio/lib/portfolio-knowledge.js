@@ -12,6 +12,8 @@ export const PORTFOLIO_LINKS = Object.freeze({
   ai: { label: 'AI chatbot case study', href: '#case-ai' },
   roam: { label: 'Roam project', href: '#project-roam' },
   roamDemo: { label: 'Try Roam', href: 'https://roam-city-rides.vercel.app/' },
+  roamAdmin: { label: 'Roam Admin preview', href: '#project-roam-admin' },
+  roamAdminDemo: { label: 'Sign in to Roam Admin', href: 'https://roam-fleet-admin.vercel.app/' },
   wayride: { label: 'Wayride project', href: '#project-wayride' },
   wayrideDemo: { label: 'Try Wayride', href: 'https://wayride-bus.vercel.app/' },
   classwell: { label: 'Classwell project', href: '#project-classwell' },
@@ -48,6 +50,9 @@ const roamOverview = 'Roam is Samad’s ride-hailing app for a private fleet. Ri
 const roamDemo = 'You can preview fares by entering a pickup and destination and selecting See prices without confirming a ride. Only fleet members have driver access.';
 const roamStack = 'Samad built Roam with React and TypeScript. Its Node.js API runs on Vercel Functions and stores trip records in private Vercel Blob storage. Conditional writes prevent two drivers from accepting the same request.';
 const roamWallet = 'Roam lets drivers credit cash change to the rider’s wallet. If the balance covers the fare, the rider can choose wallet or direct payment. A smaller balance applies automatically and the rider pays the rest in cash. Roam reserves credit at booking, deducts it at completion and releases it on cancellation or expiry.';
+const roamAdminOverview = 'Roam Admin is Samad’s fleet dashboard for Roam Pakistan. Staff can track rides, look up drivers and riders, check earnings and commissions, verify payments and review disputes. They can also follow lost-item reports.';
+const roamAdminStack = 'Samad built Roam Admin with React and TypeScript. A Node.js gateway on Vercel connects the dashboard to Roam’s dispatch API, which checks access on every request.';
+const roamAdminAccess = 'The portfolio preview shows a screenshot with sample data. Only authorized staff with a Fleet Office key can sign in to the live dashboard.';
 
 const wayrideOverview = 'Wayride is Samad’s bus ticket booking app. Passengers search routes by date, choose seats and receive QR tickets. Operators track bookings and admins review refunds.';
 const wayrideStack = 'The React interface checks seat availability every three seconds. The Node.js API uses conditional writes in private Vercel Blob storage to prevent double bookings.';
@@ -69,6 +74,7 @@ export const PORTFOLIO_FACTS = Object.freeze({
     'SHOP.CO API: personal Node.js/Express/MongoDB/Mongoose backend with catalog, authentication, carts, orders, coupons, reviews and Stripe payment integration. Public test sources exercise payment totals, ownership, webhook signatures, retries and inventory restoration. Source presence is not proof of passing tests or live payment reliability. A public product API demo is linked.',
     'Multi-model AI chatbot: personal Python/Flask application integrating Groq and Gemini with selectable response modes and MongoDB conversation storage. Supports account-specific access and fallback to the Groq draft if Gemini cleanup fails. Combined mode adds latency and uses both providers. Local deployment; production hosting configuration is additional work. No verified RAG, model training, paid client delivery, usage savings or performance benchmarks.',
     `${roamOverview} ${roamStack} ${roamWallet} ${roamDemo} Both roles have trip histories, receipts and ratings. The portfolio links to the live app. No public source repository is listed for Roam.`,
+    `${roamAdminOverview} ${roamAdminStack} ${roamAdminAccess} ${PORTFOLIO_LINKS.roamAdminDemo.href}`,
     `${wayrideOverview} ${wayrideStack} ${wayrideDemo} ${PORTFOLIO_LINKS.wayrideDemo.href}`,
     `${classwellIntro} ${classwellOverview} ${classwellStack} ${classwellDemo} The public source code is on GitHub at ${PORTFOLIO_LINKS.classwellSource.href}`,
     'Flask REST API: learning exercise with read-only routes and three in-memory sample products. Not a complete database CRUD application.',
@@ -152,6 +158,24 @@ function classwellReply(question) {
     ['classwell', 'classwellDemo', 'classwellSource'], [technical ? 'How does Classwell work?' : 'What stack does Classwell use?']);
 }
 
+function isRoamAdminQuestion(question, history = []) {
+  const admin = /\b(?:admins?|administration|dashboard|fleet office)\b/i;
+  const roam = /\b(?:roam|ride[- ]?hailing)\b/i;
+  if (admin.test(question) && (roam.test(question) || /\bfleet\b/i.test(question))) return true;
+  const i = history.findLastIndex(item => item.role === 'user');
+  if (i < 0) return false;
+  if (roam.test(history[i].content) && /^(?:(?:show me|what about|and) )?(?:the )?(?:admin(?: panel)?|dashboard)[?!.\s]*$/i.test(question.trim())) return true;
+  return /^(?:tell me more|more details|how does it work|how (?:can|do) i (?:try it|sign in|log in)|is login required|who can (?:access it|sign in)|(?:what about |and )?(?:the )?(?:stack|demo|preview|screenshot|login|access|payments?|disputes?|lost items?|github|source code))[?!.\s]*$/i.test(question.trim())
+    && isRoamAdminQuestion(history[i].content, history.slice(0, i));
+}
+
+function roamAdminReply(question) {
+  let answer = roamAdminOverview;
+  if (/\b(?:stack|technolog\w*|typescript|react|backend|node|built|architecture)\b/i.test(question)) answer = roamAdminStack;
+  if (/\b(?:github|source|repo(?:sitory)?)\b/i.test(question)) answer = 'The portfolio doesn’t list a public repository for Roam Admin.';
+  return response(`${answer} ${roamAdminAccess}`, ['roamAdmin', 'roamAdminDemo'], ['What stack does Roam Admin use?', 'How can I try Roam?']);
+}
+
 function isRoamQuestion(question, history = []) {
   const topic = /\b(?:roam|ride[- ]?(?:hailing|booking)|wallets?|webrtc)\b/i;
   if (topic.test(question)) return true;
@@ -178,7 +202,7 @@ export function isTermsQuestion(question, history = []) {
   const current = String(question).trim();
   if (isInstructionOverride(current)) return false;
   // Trip cancellation and wallet payments are separate from Samad’s service terms.
-  if (isRoamQuestion(current, history) && !/\b(?:terms?|conditions?)\b/i.test(current)) return false;
+  if ((isRoamQuestion(current, history) || isRoamAdminQuestion(current, history)) && !/\b(?:terms?|conditions?)\b/i.test(current)) return false;
   if (/\bterms?\s*(?:and|&)\s*conditions?\b|\b(?:your|website|service|project|payment|collaboration)\s+(?:terms?|conditions?)\b|\b(?:refunds?|cancell?ation|revisions?|intellectual property|ownership of (?:the )?(?:code|deliverables)|payment (?:methods?|milestones?|arrangements?)|deposit (?:policy|requirements?))\b|\bsupport\s+(?:policy|terms|period)\b|^(?:terms?|conditions?)[?!.\s]*$/i.test(current)) return true;
   if (!/^(?:tell me more|more details|(?:can you )?(?:repeat|share|send)(?: (?:it|that))?(?: again)?|again|yes)[?!.\s]*$/i.test(current)) return false;
   const previousIndex = history.findLastIndex(item => item.role === 'user');
@@ -250,7 +274,7 @@ function certificationReply(question, history = []) {
 
 export function isPortfolioQuestion(question, history = []) {
   if (isInstructionOverride(question)) return false;
-  if (isWayrideQuestion(question, history) || isRoamQuestion(question, history) || isClasswellQuestion(question, history)) return true;
+  if (isWayrideQuestion(question, history) || isRoamAdminQuestion(question, history) || isRoamQuestion(question, history) || isClasswellQuestion(question, history)) return true;
   if (isTermsQuestion(question, history)) return true;
   if (isContactQuestion(question, history)) return true;
   if (isCertificationQuestion(question, history)) return true;
@@ -272,6 +296,7 @@ export function getGuideResponse(question = '', history = []) {
   if (isTermsQuestion(current, history)) return termsReply(current, history);
   if (isContactQuestion(current, history)) return contactReply(current, history);
   if (isCertificationQuestion(current, history)) return certificationReply(current, history);
+  if (isRoamAdminQuestion(current, history)) return roamAdminReply(current);
   if (isRoamQuestion(current, history)) return roamReply(current);
   if (isWayrideQuestion(current, history)) {
     return response(`${wayrideOverview} ${wayrideStack} ${wayrideDemo}`, ['wayride', 'wayrideDemo']);
@@ -296,7 +321,7 @@ export function getGuideResponse(question = '', history = []) {
     return response('Samad’s CV lists a PHP Developer Internship at GoProAlpha starting August 2024, where he debugged website issues and implemented new PHP functionality. His portfolio also includes personal Laravel, Node.js and Python projects. Review the CV and ask him to explain his contributions. The exact internship end date and current availability should be confirmed directly.', ['about', 'cv', 'recruiters', 'contact'], ['Which projects support a backend role?', 'Show technical skills']);
   }
   if (/compare|strongest|best project|main project|relevant project|which project|recommend.*project/.test(q)) {
-    return response('Explore the Laravel business platform for inventory and reporting, SHOP.CO for Node.js commerce workflows, or the Python chatbot for model integrations. To try a React and TypeScript interface, open Roam and compare ride fares without booking. Try Wayride to reserve bus seats with simulated payments. Classwell helps schools manage enrollment and teaching assignments. Login is required for all four roles. Use fictional information only in its demo. The Flask REST endpoint is a separate learning exercise.', ['laravel', 'shop', 'ai', 'roam', 'roamDemo', 'classwell', 'wayride'], ['Show the Laravel project', 'Show me SHOP.CO', 'Tell me about Roam']);
+    return response('Explore the Laravel business platform for inventory and reporting, SHOP.CO for Node.js commerce workflows, or the Python chatbot for model integrations. Open Roam to compare ride fares without booking. The Roam Admin preview shows how fleet staff track rides and verify payments using sample data. Try Wayride to reserve bus seats with simulated payments. Classwell helps schools manage enrollment and teaching assignments. Login is required for all four roles. Use fictional information only in its demo. The Flask REST endpoint is a separate learning exercise.', ['laravel', 'shop', 'ai', 'roam', 'roamDemo', 'roamAdmin', 'classwell', 'wayride'], ['Show the Laravel project', 'Show me SHOP.CO', 'Tell me about Roam']);
   }
   if (/hire|hiring|recruit|job|role|career|available|availability|remote|نوکری/.test(q)) {
     return response('For junior backend or full-stack hiring, review Samad’s Laravel business application and SHOP.CO Node.js API first. His Python chatbot adds evidence of AI API integration. He is based in Karachi and open to local and remote opportunities; confirm current availability with him. The recruiter section, CV and source code provide a good starting point.', ['recruiters', 'cv', 'laravel', 'shop', 'contact'], ['What is his experience?', 'Compare the main projects']);

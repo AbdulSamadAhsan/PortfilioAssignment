@@ -170,7 +170,7 @@ function initializeAssistant(widget) {
       const group = document.createElement('div');
       group.className = 'pa-message-links';
       const seen = new Set();
-      for (const link of links.slice(0, 6)) {
+      for (const link of links.slice(0, 8)) {
         if (!link || typeof link.href !== 'string' || typeof link.label !== 'string' || !isAllowedPortfolioLink(link.href) || seen.has(link.href)) continue;
         seen.add(link.href);
         const anchor = document.createElement('a');
