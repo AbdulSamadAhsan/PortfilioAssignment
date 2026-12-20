@@ -1,3 +1,44 @@
+// Keep the games collection shareable while retaining the existing project filters.
+const filters = document.querySelectorAll('#projects .filter');
+const projects = document.querySelectorAll('#projects .project');
+const gameGrid = document.querySelector('.game-grid');
+const workTitle = document.querySelector('#games h2');
+const workIntro = document.querySelector('#games .section-intro');
+const defaultTitle = workTitle.textContent;
+const defaultIntro = workIntro.textContent;
+
+function showProjects(category) {
+  const gamesOnly = category === 'games';
+  workTitle.textContent = gamesOnly ? 'Browser games.' : defaultTitle;
+  workIntro.textContent = gamesOnly
+    ? 'Play my four HTML5 games on mobile or desktop. No download needed.'
+    : defaultIntro;
+  filters.forEach(button => button.setAttribute('aria-pressed', String(button.dataset.filter === category)));
+  let count = 0;
+  projects.forEach(project => {
+    project.hidden = category !== 'all' && !project.dataset.categories.split(' ').includes(category);
+    if (!project.hidden) count++;
+  });
+  gameGrid.hidden = !gameGrid.querySelector('.project:not([hidden])');
+  document.getElementById('filterStatus').textContent =
+    `Showing ${count} ${gamesOnly ? 'games' : count === 1 ? 'project' : 'projects'}`;
+}
+
+filters.forEach(button => button.addEventListener('click', () => {
+  const category = button.dataset.filter;
+  showProjects(category);
+  if (category === 'games' || location.hash === '#games') {
+    history.replaceState(null, '', category === 'games' ? '#games' : '#projects');
+  }
+}));
+
+function syncProjectLink() {
+  if (location.hash === '#games') showProjects('games');
+  else if (location.hash === '#projects' || location.hash.startsWith('#project-')) showProjects('all');
+}
+syncProjectLink();
+window.addEventListener('hashchange', syncProjectLink);
+
 // Help visitors prepare a relevant inquiry without overwriting their own words.
 const contactForm = document.getElementById('contactForm');
 if (contactForm) {

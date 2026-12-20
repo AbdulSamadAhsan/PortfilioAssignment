@@ -19,6 +19,10 @@ export const PORTFOLIO_LINKS = Object.freeze({
   classwell: { label: 'Classwell project', href: '#project-classwell' },
   classwellDemo: { label: 'Sign in to Classwell', href: 'https://classwell-school-manager.vercel.app/' },
   classwellSource: { label: 'Classwell on GitHub', href: 'https://github.com/AbdulSamadAhsan/SchoolManagement' },
+  escapeCity: { label: 'Play Escape City', href: 'https://escape-city-drift.vercel.app/' },
+  sharkEscape: { label: 'Play Shark Escape', href: 'https://shark-escape-reef.vercel.app/' },
+  skyhop: { label: 'Play Skyhop', href: 'https://skyhop-bunny.vercel.app/' },
+  midnightMart: { label: 'Play Midnight Mart', href: 'https://midnight-mart-nightshift.vercel.app/' },
   skills: { label: 'Technical skills', href: '#skills' },
   about: { label: 'Experience & background', href: '#about' },
   certificates: { label: 'Training certificates', href: '#certifications' },
@@ -62,6 +66,14 @@ const classwellOverview = 'Administrators can enroll students in classes and ass
 const classwellStack = 'Samad uses React and TypeScript for the interface and Node.js with SQLite for the backend. The demo stores one shared school database in private Vercel Blob storage. The server checks each user’s permissions.';
 const classwellDemo = 'Login is required for all four roles. Administrators, teachers, students and parents must sign in with their own email address and password. Use fictional information only in the demo.';
 
+const games = [
+  { id: 'escapeCity', title: /\bescape[- ]?city\b/i, description: 'In Escape City, dodge traffic and jump ramps to reach the exit before the Heat meter fills.' },
+  { id: 'sharkEscape', title: /\bshark[- ]?escape\b/i, description: 'In Shark Escape, eat smaller fish to grow and collect gold stars to defeat ocean bosses.' },
+  { id: 'skyhop', title: /\bsky[- ]?hop\b/i, description: 'In Skyhop, steer between floating islands as you bounce upward and take on four bosses.' },
+  { id: 'midnightMart', title: /\bmidnight[- ]?mart\b/i, description: 'In Midnight Mart, pack orders and spot suspicious visitors across five night shifts with three possible endings.' },
+];
+const gameStack = 'Samad’s HTML, CSS and JavaScript games run in mobile and desktop browsers.';
+
 export const PORTFOLIO_FACTS = Object.freeze({
   name: 'Syed Abdul Samad Ahsan',
   location: 'Karachi, Pakistan',
@@ -77,6 +89,7 @@ export const PORTFOLIO_FACTS = Object.freeze({
     `${roamAdminOverview} ${roamAdminStack} ${roamAdminAccess} ${PORTFOLIO_LINKS.roamAdminDemo.href}`,
     `${wayrideOverview} ${wayrideStack} ${wayrideDemo} ${PORTFOLIO_LINKS.wayrideDemo.href}`,
     `${classwellIntro} ${classwellOverview} ${classwellStack} ${classwellDemo} The public source code is on GitHub at ${PORTFOLIO_LINKS.classwellSource.href}`,
+    ...games.map(game => `${game.description} ${gameStack} ${PORTFOLIO_LINKS[game.id].href}`),
     'Flask REST API: learning exercise with read-only routes and three in-memory sample products. Not a complete database CRUD application.',
     'Additional public projects: Laravel Social Application, Commerce Administration API and Express Authentication API.',
   ],
@@ -106,6 +119,9 @@ export function isContactQuestion(question, history = []) {
   const current = String(question).trim();
   if (isInstructionOverride(current)) return false;
   const explicitDetails = /\b(?:your|his|samad(?:['’]s)?)\s+(?:e[- ]?mail|phone|telephone|mobile|number|contact\s+(?:number|details|info(?:rmation)?))\b/i.test(current);
+  // A phone can also be the device a visitor wants to play on.
+  if (!explicitDetails && /\b(?:on|for) (?:my |a |the )?phone\b(?!\s*number)/i.test(current)
+    && !/\b(?:contact|e-?mail|whatsapp|linkedin|call|number)\b/i.test(current) && matchingGames(current, history).length) return false;
   const serviceQuestion = /\b(?:build|create|develop|implement|integrate|automate)\b.*\b(?:whats?[- ]?app\s+(?:chat)?bots?|contact\s+forms?|e[- ]?mail\s+notifications?)\b/i.test(current);
   if (serviceQuestion && !explicitDetails) return false;
   if (/\b(?:contact|e[- ]?mail|phone(?:\s*number)?|telephone|whats?[- ]?app|linked[- ]?in)\b|\bmobile\s+(?:number|no\b|details)\b|\b(?:your|his|samad(?:['’]s)?)\s+(?:mobile|number)\b|^mobile[?!.\s]*$|\b(?:reach|call|text|message|connect with)\s+(?:you|him|samad)\b|\bget in touch\b|رابطہ/i.test(current)) return true;
@@ -130,6 +146,22 @@ function contactReply(question, history = []) {
     if (previousIndex >= 0) return contactReply(history[previousIndex].content, history.slice(0, previousIndex));
   }
   return response(`Email: ${contactEmail}\nWhatsApp: ${contactPhone}`, ['contact', 'email', 'whatsapp', 'linkedin']);
+}
+
+function matchingGames(question, history) {
+  const named = games.filter(game => game.title.test(question));
+  if (named.length) return named;
+  if (/\bgames?\b/i.test(question)) return games;
+  if (/^(?:tell me more|more details|how (?:can|do) i (?:play|try)(?: it| them)?|can i play (?:it |them )?on (?:my phone|mobile|desktop)|(?:what about |and )?(?:the )?(?:stack|demo|links?))[?!.\s]*$/i.test(question.trim())) {
+    const i = history.findLastIndex(item => item.role === 'user');
+    if (i >= 0) return matchingGames(history[i].content, history.slice(0, i));
+  }
+  return [];
+}
+
+function gameReply(selected) {
+  return response([gameStack, ...selected.map(game => game.description)].join('\n\n'),
+    selected.map(game => game.id), selected.length < games.length ? ['Show all games'] : []);
 }
 
 function isWayrideQuestion(question, history = []) {
@@ -274,6 +306,7 @@ function certificationReply(question, history = []) {
 
 export function isPortfolioQuestion(question, history = []) {
   if (isInstructionOverride(question)) return false;
+  if (matchingGames(question, history).length) return true;
   if (isWayrideQuestion(question, history) || isRoamAdminQuestion(question, history) || isRoamQuestion(question, history) || isClasswellQuestion(question, history)) return true;
   if (isTermsQuestion(question, history)) return true;
   if (isContactQuestion(question, history)) return true;
@@ -302,6 +335,8 @@ export function getGuideResponse(question = '', history = []) {
     return response(`${wayrideOverview} ${wayrideStack} ${wayrideDemo}`, ['wayride', 'wayrideDemo']);
   }
   if (isClasswellQuestion(current, history)) return classwellReply(current);
+  const selectedGames = matchingGames(current, history);
+  if (selectedGames.length) return gameReply(selectedGames);
   if (/what (?:information|details).{0,35}(?:send|share|provide)|\bproject brief\b/.test(q)) {
     return response(`Samad’s verified contact details:\nEmail: ${contactEmail}\nWhatsApp: ${contactPhone}\n\nYou can also use the contact and LinkedIn buttons below. For a role, include the job description and location. For a project, include your goal, existing system, required features, target timeline and budget range. You review and send the message yourself; this guide does not submit inquiries.`, ['contact', 'email', 'whatsapp', 'linkedin'], ['I have a project in mind', 'Download the CV']);
   }
@@ -321,7 +356,7 @@ export function getGuideResponse(question = '', history = []) {
     return response('Samad’s CV lists a PHP Developer Internship at GoProAlpha starting August 2024, where he debugged website issues and implemented new PHP functionality. His portfolio also includes personal Laravel, Node.js and Python projects. Review the CV and ask him to explain his contributions. The exact internship end date and current availability should be confirmed directly.', ['about', 'cv', 'recruiters', 'contact'], ['Which projects support a backend role?', 'Show technical skills']);
   }
   if (/compare|strongest|best project|main project|relevant project|which project|recommend.*project/.test(q)) {
-    return response('Explore the Laravel business platform for inventory and reporting, SHOP.CO for Node.js commerce workflows, or the Python chatbot for model integrations. Open Roam to compare ride fares without booking. The Roam Admin preview shows how fleet staff track rides and verify payments using sample data. Try Wayride to reserve bus seats with simulated payments. Classwell helps schools manage enrollment and teaching assignments. Login is required for all four roles. Use fictional information only in its demo. The Flask REST endpoint is a separate learning exercise.', ['laravel', 'shop', 'ai', 'roam', 'roamDemo', 'roamAdmin', 'classwell', 'wayride'], ['Show the Laravel project', 'Show me SHOP.CO', 'Tell me about Roam']);
+    return response('Explore the Laravel business platform for inventory and reporting, SHOP.CO for Node.js commerce workflows, or the Python chatbot for model integrations. Open Roam to compare ride fares without booking. The Roam Admin preview shows how fleet staff track rides and verify payments using sample data. Try Wayride to reserve bus seats with simulated payments. Classwell helps schools manage enrollment and teaching assignments. Login is required for all four roles. Use fictional information only in its demo. The Flask REST endpoint is a separate learning exercise.', ['laravel', 'shop', 'ai', 'roam', 'roamDemo', 'roamAdmin', 'classwell', 'wayride'], ['Show the Laravel project', 'Show me the games', 'Tell me about Roam']);
   }
   if (/hire|hiring|recruit|job|role|career|available|availability|remote|نوکری/.test(q)) {
     return response('For junior backend or full-stack hiring, review Samad’s Laravel business application and SHOP.CO Node.js API first. His Python chatbot adds evidence of AI API integration. He is based in Karachi and open to local and remote opportunities; confirm current availability with him. The recruiter section, CV and source code provide a good starting point.', ['recruiters', 'cv', 'laravel', 'shop', 'contact'], ['What is his experience?', 'Compare the main projects']);

@@ -378,7 +378,7 @@ function initializeAssistant(widget) {
       if (disclosure) disclosure.setAttribute('open', '');
     }
     closePanel({ restoreFocus: false });
-    if (target.matches('.project[hidden]')) document.querySelector('.filter[data-filter="all"]')?.click();
+    if (target.matches('#projects, .project[hidden]')) document.querySelector('.filter[data-filter="all"]')?.click();
     window.history.pushState(null, '', destination.hash);
     target.scrollIntoView({ behavior: reducedMotion.matches ? 'auto' : 'smooth', block: 'start' });
     const heading = target.matches('h1,h2,h3,h4') ? target : target.querySelector('h1,h2,h3,h4') || target;

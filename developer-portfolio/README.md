@@ -61,6 +61,8 @@ The in-memory rate limiter is **best effort per function instance**. It is not a
 
 ## Portfolio content and inquiries
 
+The [Games filter](https://developer-portfolio-pi-sooty.vercel.app/#games) shows Escape City, Shark Escape, Skyhop and Midnight Mart. Each Play link opens the published game in a new tab. The previews are 896 × 504 WebP screenshots in `games/`. Keep the card links in `index.html` and the guide links in `lib/portfolio-knowledge.js` in sync.
+
 The featured projects are the Laravel business application, SHOP.CO API and Python multi-model chatbot. The small Flask endpoint is presented separately as a learning exercise. Personal projects are not presented as paid client deliveries, and unexecuted test sources are not advertised as passing results.
 
 The inquiry builder helps visitors describe a role or project without replacing their edited message. It opens an email or WhatsApp draft for the visitor to review and send. The assistant and form do not submit inquiries on the visitor’s behalf.
