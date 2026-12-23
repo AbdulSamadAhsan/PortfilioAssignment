@@ -1,7 +1,8 @@
 {
   "$schema": "https://openapi.vercel.sh/vercel.json",
   "functions": {
-    "api/chat.js": { "maxDuration": 20 }
+    "api/chat.js": { "maxDuration": 20 },
+    "api/contact.js": { "maxDuration": 15 }
   },
   "headers": [
     {

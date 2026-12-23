@@ -65,7 +65,7 @@ The [Games filter](https://developer-portfolio-pi-sooty.vercel.app/#games) shows
 
 The featured projects are the Laravel business application, SHOP.CO API and Python multi-model chatbot. The small Flask endpoint is presented separately as a learning exercise. Personal projects are not presented as paid client deliveries, and unexecuted test sources are not advertised as passing results.
 
-The inquiry builder helps visitors describe a role or project without replacing their edited message. It opens an email or WhatsApp draft for the visitor to review and send. The assistant and form do not submit inquiries on the visitor’s behalf.
+The inquiry builder helps visitors describe a role or project without overwriting their edited message. Email submissions are sent to the portfolio owner through the Resend API; WhatsApp still opens a draft. The assistant cannot send inquiries.\n\nSet sensitive RESEND_API_KEY (sending-only) and CONTACT_FROM (verified sender, e.g. Portfolio <inquiries@your-domain.example>) in Vercel preview and production before deploying. The API sends HTML and plain text, uses the visitor address as Reply-To, and adds a server-generated Pakistan timestamp. A successful response confirms provider acceptance, not inbox delivery. Verify actual receipt before production promotion. Basic spam controls include origin checking, bounded input, honeypot and best-effort per-instance rate limiting; this is not a global spam or spend cap. Configure provider quotas and consider a server-verified CAPTCHA or durable global limit for higher traffic. No submission database is used; email data is processed by the provider and inbox.
 
 ## Files
 

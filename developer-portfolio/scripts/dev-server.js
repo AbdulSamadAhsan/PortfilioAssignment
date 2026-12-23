@@ -3,6 +3,7 @@ import { readFile } from 'node:fs/promises';
 import { fileURLToPath } from 'node:url';
 import { extname, resolve, sep } from 'node:path';
 import * as chat from '../api/chat.js';
+import * as contact from '../api/contact.js';
 
 const root = resolve(fileURLToPath(new URL('..', import.meta.url)));
 const types = { '.html': 'text/html; charset=utf-8', '.js': 'text/javascript; charset=utf-8', '.css': 'text/css; charset=utf-8', '.svg': 'image/svg+xml', '.png': 'image/png', '.webp': 'image/webp', '.jpg': 'image/jpeg', '.pdf': 'application/pdf', '.json': 'application/json; charset=utf-8' };
@@ -11,14 +12,15 @@ const port = Number(process.env.PORT || 8000);
 createServer(async (incoming, outgoing) => {
   try {
     const url = new URL(incoming.url, `http://${incoming.headers.host || `localhost:${port}`}`);
-    if (url.pathname === '/api/chat') {
+    if (url.pathname === '/api/chat' || url.pathname === '/api/contact') {
       const init = { method: incoming.method, headers: incoming.headers };
       if (!['GET', 'HEAD'].includes(incoming.method)) { init.body = incoming; init.duplex = 'half'; }
       const request = new Request(url, init);
-      const handler = chat[incoming.method];
+      const isContact = url.pathname === '/api/contact';
+      const handler = (isContact ? contact : chat)[incoming.method];
       const response = typeof handler === 'function'
         ? await handler(request)
-        : Response.json({ error: 'Method not allowed.' }, { status: 405, headers: { Allow: 'GET, POST' } });
+        : Response.json({ error: 'Method not allowed.' }, { status: 405, headers: { Allow: isContact ? 'POST' : 'GET, POST' } });
       outgoing.writeHead(response.status, Object.fromEntries(response.headers));
       outgoing.end(Buffer.from(await response.arrayBuffer()));
       return;
